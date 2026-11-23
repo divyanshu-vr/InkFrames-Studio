@@ -1,0 +1,253 @@
+{
+ "X2": 4.1333,
+ "X3": 8.0333,
+ "X4": 11.3333,
+ "CUT1": 14.3,
+ "X6": 17.6667,
+ "X7": 24.7,
+ "X8": 27.8,
+ "X9": 34.1,
+ "X10": 36.9667,
+ "CUT2": 40.4,
+ "X12": 45.5,
+ "X13": 49.9333,
+ "X14": 53.3333,
+ "CUT3": 56.1,
+ "X15": 57.8333,
+ "X16": 62,
+ "X17": 67,
+ "X17B": 68.3,
+ "CUT4": 73.4333,
+ "cord_lash": 0,
+ "cord_lash#1": 0,
+ "cord_lash#2": 0.27,
+ "cord_lash#n": 2,
+ "cord_snap": 0.7,
+ "match_fizz": [
+  0.86,
+  1.09
+ ],
+ "fuse_spark": 1.09,
+ "fuse_burn": [
+  1.09,
+  3.382
+ ],
+ "hook_launch": [
+  3.342,
+  6.742
+ ],
+ "paddy_land": 6.742,
+ "LIT": 3.382,
+ "spyglass": 8.666,
+ "laugh": [
+  11.478,
+  12.41
+ ],
+ "BUBBLE": 13.46,
+ "bubble_pop": 13.46,
+ "knee_slap": 13.5861,
+ "knee_slap#1": 13.5861,
+ "knee_slap#2": 14.2313,
+ "knee_slap#n": 2,
+ "pen": [
+  14.3,
+  16.864
+ ],
+ "flick": 16.864,
+ "fuses_lit": [
+  17.589,
+  18.527
+ ],
+ "fuses_lit#1": 17.589,
+ "fuses_lit#2": 17.608,
+ "fuses_lit#3": 17.627,
+ "fuses_lit#n": 3,
+ "night_rockets": 19.2741,
+ "night_rockets#1": 19.2741,
+ "night_rockets#2": 19.4853,
+ "night_rockets#3": 20.592,
+ "night_rockets#4": 20.6341,
+ "night_rockets#5": 20.6606,
+ "night_rockets#6": 20.7593,
+ "night_rockets#7": 21.5224,
+ "night_rockets#n": 7,
+ "night_zig": 20.592,
+ "flop": [
+  21.792,
+  23.962
+ ],
+ "sip": 22.742,
+ "CLINK": 23.9053,
+ "teacup": 23.9053,
+ "cheer": [
+  25.416,
+  26.976
+ ],
+ "rocket_one": [
+  27.186,
+  28.186
+ ],
+ "hero_land": 28.186,
+ "rockets_fifty": [
+  28.108,
+  31.308
+ ],
+ "rockets_hundreds": [
+  28.83,
+  33.33
+ ],
+ "fifty_spread": 0.9,
+ "hundreds_spread": 2.2,
+ "cannon": 31.212,
+ "cannon#1": 31.212,
+ "cannon#2": 31.622,
+ "cannon#n": 2,
+ "CANNON": 31.212,
+ "skip": [
+  31.5675,
+  32.614
+ ],
+ "skip#1": 31.9964,
+ "skip#2": 32.3395,
+ "skip#3": 32.614,
+ "skip#n": 3,
+ "skip_pass": 32.6092,
+ "skip2": [
+  32.6808,
+  33.694
+ ],
+ "skip2#1": 33.0961,
+ "skip2#2": 33.4282,
+ "skip2#3": 33.694,
+ "skip2#n": 3,
+ "skip2_pass": 33.6891,
+ "tumbril_blast": 36.268,
+ "tumbril_blast#1": 36.268,
+ "tumbril_blast#2": 36.568,
+ "tumbril_blast#n": 2,
+ "BLOW_FX": 36.198,
+ "hat_pop": 36.318,
+ "whizz": 34.2904,
+ "whizz#1": 34.2904,
+ "whizz#2": 34.6812,
+ "whizz#3": 35.21,
+ "whizz#n": 3,
+ "kerchief": [
+  38.232,
+  39.872
+ ],
+ "whiteout": [
+  40.1333,
+  40.4
+ ],
+ "HOLD": 43.492,
+ "PFFT": 44.0053,
+ "paper_creak": [
+  43.492,
+  44.0053
+ ],
+ "paper_pfft": 44.0053,
+ "cooker_whistle": 46.344,
+ "cooker_whistle#1": 46.344,
+ "cooker_whistle#2": 47.056,
+ "cooker_whistle#3": 47.896,
+ "cooker_whistle#n": 3,
+ "WHISTLE": 46.344,
+ "whistle_dur": 0.5,
+ "PSWELL": 48.436,
+ "pcooker_creak": [
+  48.436,
+  49.216
+ ],
+ "PBURST": 49.216,
+ "pcooker_puff": 49.216,
+ "PRESS": 51.648,
+ "gauge": [
+  51.648,
+  52.198
+ ],
+ "PUSH": 52.31,
+ "LAUNCH": 52.702,
+ "iron_launch": [
+  52.682,
+  54.2333
+ ],
+ "LID": 54.142,
+ "crate_lid": 54.142,
+ "hammer": 54.462,
+ "hammer#1": 54.462,
+ "hammer#2": 54.7573,
+ "hammer#3": 54.912,
+ "hammer#4": 54.9773,
+ "hammer#5": 55.3173,
+ "hammer#6": 55.7773,
+ "hammer#n": 6,
+ "hoist": [
+  56.326,
+  57.796
+ ],
+ "lift": 58.148,
+ "jewel": 58.368,
+ "CONGREVE": 58.988,
+ "stencil": [
+  60.7813,
+  61.328
+ ],
+ "HIMSELF": 61.508,
+ "FIRES": 63.28,
+ "LAWYER": 65.012,
+ "hero16": [
+  61.8,
+  64.27
+ ],
+ "salvo": 63.03,
+ "salvo#1": 63.03,
+ "salvo#2": 63.23,
+ "salvo#3": 63.43,
+ "salvo#4": 63.63,
+ "salvo#5": 63.83,
+ "salvo#n": 5,
+ "salvo_far": 62.15,
+ "salvo_far#1": 62.15,
+ "salvo_far#2": 63.3052,
+ "salvo_far#3": 64.0283,
+ "salvo_far#4": 64.7708,
+ "salvo_far#5": 65.8231,
+ "salvo_far#6": 66.5849,
+ "salvo_far#n": 6,
+ "airburst": 64.27,
+ "airburst#1": 64.27,
+ "airburst#2": 65.202,
+ "airburst#n": 2,
+ "scribble": [
+  66.072,
+  66.672
+ ],
+ "SINGS": 68.654,
+ "pyro": 69.224,
+ "pyro#1": 69.224,
+ "pyro#2": 69.404,
+ "pyro#3": 69.554,
+ "pyro#4": 69.724,
+ "pyro#5": 69.924,
+ "pyro#6": 70.084,
+ "pyro#n": 6,
+ "pyro_bed": [
+  69.3518,
+  73.7333
+ ],
+ "pyro_bed_density": 9.3102,
+ "morph_rocket": [
+  70.656,
+  73.4333
+ ],
+ "COMET_MORPH": 72.6793,
+ "pen2": [
+  73.4333,
+  73.766
+ ],
+ "far_rocket": [
+  73.236,
+  74.406
+ ]
+}

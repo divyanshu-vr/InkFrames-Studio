@@ -1,0 +1,41 @@
+# label | image (relative to refs/) | crop x0,y0,x1,y1 (fractions) | k
+fs01 DiK morning haze: stone | fatehpur_sikri/fs_01_diwan_i_khas_exterior_front.jpg | 0.28,0.38,0.82,0.74 | 5
+fs01 DiK morning haze: sky | fatehpur_sikri/fs_01_diwan_i_khas_exterior_front.jpg | 0,0,1,0.14 | 3
+fs01 DiK morning haze: paving | fatehpur_sikri/fs_01_diwan_i_khas_exterior_front.jpg | 0,0.88,1,1 | 3
+fs10 Birbal house clear day: stone | fatehpur_sikri/fs_10_birbal_house_2018.jpg | 0.12,0.3,0.68,0.84 | 5
+fs10 Birbal house clear day: sky | fatehpur_sikri/fs_10_birbal_house_2018.jpg | 0,0,1,0.14 | 3
+fs10 Birbal house clear day: paving | fatehpur_sikri/fs_10_birbal_house_2018.jpg | 0,0.9,1,1 | 3
+fs13 carved wall, diffuse light | fatehpur_sikri/fs_13_haramsara_wall_niches_carving.jpg | | 5
+fs04 brackets, sun + shade | fatehpur_sikri/fs_04_diwan_i_khas_brackets_balcony.jpg | 0,0.1,0.75,1 | 5
+fs02 DiK interior bounce light | fatehpur_sikri/fs_02_diwan_i_khas_interior_pillar_wide.jpg | | 5
+fs03 pillar interior | fatehpur_sikri/fs_03_diwan_i_khas_central_pillar_tall.jpg | 0.1,0.05,0.9,0.8 | 5
+fs07 winter fog: whole | fatehpur_sikri/fs_07_anup_talao_winter_fog_jan.jpg | | 6
+fs07 winter fog: sky/fog | fatehpur_sikri/fs_07_anup_talao_winter_fog_jan.jpg | 0,0,1,0.2 | 3
+fs07 winter fog: far stone | fatehpur_sikri/fs_07_anup_talao_winter_fog_jan.jpg | 0.3,0.22,1,0.45 | 4
+fs07 winter fog: water | fatehpur_sikri/fs_07_anup_talao_winter_fog_jan.jpg | 0.1,0.62,0.9,0.95 | 4
+fs06 tank clear day: water | fatehpur_sikri/fs_06_anup_talao_panch_mahal_reflection.jpg | 0.3,0.72,0.95,0.98 | 4
+fs06 tank clear day: stone | fatehpur_sikri/fs_06_anup_talao_panch_mahal_reflection.jpg | 0.25,0.3,0.8,0.55 | 4
+fs06 tank clear day: sky | fatehpur_sikri/fs_06_anup_talao_panch_mahal_reflection.jpg | 0,0,1,0.2 | 3
+fs23 sunset cloister | fatehpur_sikri/fs_23_cloister_sunset_light.jpg | | 6
+fs22 sunset silhouette: sky | fatehpur_sikri/fs_22_sunset_skyline_silhouette.jpg | 0,0.02,1,0.48 | 6
+fs16 jali silhouette | fatehpur_sikri/fs_16_jali_screens_silhouette.jpg | | 5
+fs18 plain / old lake bed | fatehpur_sikri/fs_18_hiran_minar_from_ridge_plain.jpg | 0,0,1,0.5 | 5
+fs19 Hathi Pol stone | fatehpur_sikri/fs_19_hathi_pol_plain_lake_side.jpg | 0,0.3,0.45,0.75 | 4
+fs19 hazy plain | fatehpur_sikri/fs_19_hathi_pol_plain_lake_side.jpg | 0.3,0.05,0.9,0.3 | 4
+fs08 Panch Mahal stone | fatehpur_sikri/fs_08_panch_mahal.jpg | 0.1,0.3,0.9,0.75 | 5
+nl01 Tutinama night c1560 | night_lake/nl_01_tutinama_night_black_ground_c1560_cma.jpg | 0.05,0.3,0.95,0.78 | 7
+nl02 man at dark water c1560 | night_lake/nl_02_tutinama_man_at_dark_water_c1560_cma.jpg | 0.03,0.5,0.97,0.97 | 6
+nl03 frog pool c1560 | night_lake/nl_03_tutinama_frog_and_snake_c1560_cma.jpg | 0.04,0.48,0.96,0.97 | 7
+nl04 house burgled c1700: whole | night_lake/nl_04_house_burgled_at_night_c1700_cma.jpg | 0.08,0.08,0.92,0.92 | 7
+nl04 house burgled: sky | night_lake/nl_04_house_burgled_at_night_c1700_cma.jpg | 0.1,0.09,0.6,0.26 | 3
+nl05 terrace moon c1760: sky+water | night_lake/nl_05_terrace_full_moon_candles_water_c1760_cma.jpg | 0.03,0.03,0.97,0.5 | 6
+nl05 terrace moon: figures+floor | night_lake/nl_05_terrace_full_moon_candles_water_c1760_cma.jpg | 0.03,0.55,0.97,0.9 | 6
+nl06 lake lamps c1760: lake+sky | night_lake/nl_06_lake_lamps_fireworks_c1760_cma.jpg | 0.06,0.08,0.94,0.6 | 6
+nl06 lake lamps: terrace | night_lake/nl_06_lake_lamps_fireworks_c1760_cma.jpg | 0.06,0.6,0.94,0.92 | 5
+ck01 feast c1589 | cooking/ck_01_feast_for_babur_cooks_cauldron_c1589_cma.jpg | 0.05,0.03,0.95,0.97 | 8
+ak07 court c1602 | akbar/ak_07_circumcision_ceremony_court_c1602_cma.jpg | 0.08,0.08,0.92,0.92 | 8
+co10 dhobi 19c | costume/co_10_dhobi_bundle_to_river_19c_wellcome.jpg | 0.25,0.05,0.8,0.8 | 6
+co11 washerman 19c | costume/co_11_delhi_washerman_in_water_19c_wellcome.jpg | 0.05,0.3,0.95,0.98 | 6
+co12 night procession 19c: sky | costume/co_12_night_procession_torch_bearers_19c_wellcome.jpg | 0,0,1,0.4 | 4
+co12 night procession: figures | costume/co_12_night_procession_torch_bearers_19c_wellcome.jpg | 0,0.5,1,0.95 | 7
+ck05 degchi cook | cooking/ck_05_servant_degchi_brick_chulha_19c_wellcome.jpg | 0.1,0.5,0.9,0.95 | 6

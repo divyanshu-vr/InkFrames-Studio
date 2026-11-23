@@ -1,0 +1,32 @@
+# --- dependencies and tool caches ---
+node_modules/
+.venv/
+.cache/
+.playwright-mcp/
+__pycache__/
+*.pyc
+
+# --- renders and temp (finals go to the delivery drive, not git) ---
+out/
+remotion-tmp/
+backup/
+
+# --- raw downloads and third-party reference material (kept local only) ---
+assets/
+study/
+shorts/*/refs/
+
+# --- audio that the sound scripts rebuild (mix.py, voice recipe) ---
+shorts/*/audio/stem_*.wav
+shorts/*/audio/mix.wav
+shorts/*/voice/work/
+
+# --- secrets and local settings ---
+.env
+.env.*
+.claude/settings.local.json
+
+# --- OS junk ---
+Thumbs.db
+desktop.ini
+.DS_Store

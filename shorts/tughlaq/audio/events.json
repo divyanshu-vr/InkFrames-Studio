@@ -1,0 +1,346 @@
+{
+ "X1": 19.2,
+ "X2": 41.3,
+ "X3": 46.7,
+ "X4": 58.4333,
+ "X5": 65.4333,
+ "XT": 47.8667,
+ "CUT": 44.5667,
+ "CLANG": 0.1533,
+ "CLANG2": 0.5533,
+ "STAMP": 7.4733,
+ "BOOM1": 9.28,
+ "BOOM2": 9.58,
+ "DREL": 8.85,
+ "FLICK1": 17.82,
+ "CRASH": 33.86,
+ "EYE": 40.3467,
+ "LUNCH": 44.74,
+ "THROW": 44.9,
+ "FALL": 46.3733,
+ "HERALD0": 49.1304,
+ "FAINT": 52.09,
+ "DIVE": 57.3267,
+ "DEFLATE": 63.56,
+ "HERO0": 65.72,
+ "SIGH": 68.1267,
+ "STING": 70.36,
+ "anvil_clang": 0.1533,
+ "anvil_clang2": 0.5533,
+ "coin_pop": [
+  0.5533,
+  1.1733
+ ],
+ "mint_far": 1.2333,
+ "mint_far#1": 1.2333,
+ "mint_far#2": 1.9133,
+ "mint_far#3": 2.5933,
+ "mint_far#4": 3.2733,
+ "mint_far#5": 3.9533,
+ "mint_far#6": 4.6333,
+ "mint_far#7": 5.3133,
+ "mint_far#8": 5.9933,
+ "mint_far#9": 6.6733,
+ "sizzle_snatch": [
+  1.1733,
+  1.75
+ ],
+ "shimmer_silver": 2.37,
+ "wink_court": 2.79,
+ "hall_reveal": [
+  3.1533,
+  4.2867
+ ],
+ "whisk": 3.4783,
+ "whisk#1": 3.4783,
+ "whisk#2": 4.3478,
+ "whisk#3": 5.2174,
+ "whisk#4": 6.087,
+ "whisk#5": 6.9565,
+ "chest_creak": 5.81,
+ "three_coins": 6.1591,
+ "three_coins#1": 6.1591,
+ "three_coins#2": 6.2291,
+ "three_coins#3": 6.2991,
+ "three_coins#4": 6.5081,
+ "three_coins#5": 6.5781,
+ "three_coins#6": 6.6481,
+ "three_coins#7": 6.8572,
+ "three_coins#8": 6.9272,
+ "three_coins#9": 6.9972,
+ "moth": [
+  6.14,
+  7.65
+ ],
+ "seal_slam": 7.4733,
+ "swirls": 7.5067,
+ "coin_hop_catch": [
+  7.5233,
+  7.9
+ ],
+ "decree_unroll": [
+  8.54,
+  9.68
+ ],
+ "decree_release": 8.85,
+ "decree_land": 9.13,
+ "decree_bumps": 9.25,
+ "decree_bumps#1": 9.25,
+ "decree_bumps#2": 9.3,
+ "decree_bumps#3": 9.375,
+ "decree_bumps#4": 9.4667,
+ "nagara_boomboom": [
+  9.28,
+  9.58
+ ],
+ "shimmer_law": 10.12,
+ "court_hmm": 10.16,
+ "court_hmm#1": 10.16,
+ "court_hmm#2": 10.52,
+ "toss": [
+  10.8,
+  11.2
+ ],
+ "pot_lift": 14.19,
+ "pot_glint": 14.82,
+ "flipback": [
+  15.4,
+  15.76
+ ],
+ "servant_pots": [
+  15.4233,
+  15.9333
+ ],
+ "weeble": 16.6167,
+ "weeble#1": 16.6167,
+ "weeble#2": 16.95,
+ "weeble#3": 17.2833,
+ "weeble#4": 17.6167,
+ "coin_flick": 17.82,
+ "whoosh_sky": [
+  17.84,
+  19.0833
+ ],
+ "x1_sky": [
+  18.65,
+  19.9
+ ],
+ "coin_fall": [
+  19.1667,
+  19.7
+ ],
+ "coin_palm": 19.7,
+ "bite_tink": 20.72,
+ "wink": 21.06,
+ "basket_pour": [
+  23.08,
+  24.23
+ ],
+ "whip_horse": [
+  24.0133,
+  24.58
+ ],
+ "sack_thud": 24.87,
+ "villagers": [
+  25.9467,
+  28.6
+ ],
+ "hot_coin": [
+  27.26,
+  28.6
+ ],
+ "touchstone": [
+  30.1,
+  30.74
+ ],
+ "changer_bite": 30.74,
+ "shrug": 31.8,
+ "scale_gold": 31.98,
+ "scale_creak": [
+  32.52,
+  33.82
+ ],
+ "scale_pour": [
+  32.52,
+  33.83
+ ],
+ "scale_crash": 33.86,
+ "head_pop": 34.45,
+ "coins_slide": [
+  34.48,
+  35.45
+ ],
+ "snap_zoom": 34.7133,
+ "dig": 35.28,
+ "halo": [
+  35.66,
+  38.27
+ ],
+ "shimmer_near": 39.59,
+ "dull_fwip": 40.13,
+ "eye_push": [
+  40.3467,
+  41.4
+ ],
+ "x2_class": [
+  41.15,
+  41.92
+ ],
+ "sticker_pat": 41.92,
+ "paper_star": 42.48,
+ "fly_back": [
+  43.2133,
+  44.0133
+ ],
+ "kids_giggle": [
+  43.4633,
+  44.375
+ ],
+ "scissors_shing": 44.275,
+ "snip_chorus": [
+  44.5667,
+  46.8
+ ],
+ "school_bell": [
+  44.74,
+  45.79
+ ],
+ "stars_throw": [
+  44.84,
+  45.34
+ ],
+ "fly_storm": [
+  45.04,
+  46.3733
+ ],
+ "sweat_drop": 45.09,
+ "sweat_drop#1": 45.09,
+ "sweat_drop#2": 45.52,
+ "sweat_drop#3": 46.04,
+ "x3_fort": [
+  46.5,
+  47.2
+ ],
+ "coin_rain": [
+  46.5667,
+  48.1667
+ ],
+ "bonks": 47.48,
+ "bonks#1": 47.48,
+ "bonks#2": 47.68,
+ "bonks#3": 47.88,
+ "time_swirl": [
+  47.4167,
+  48.2667
+ ],
+ "sigh_drop": 48.24,
+ "facepalm": 48.68,
+ "pigeon_bolt": 48.9533,
+ "lap_coins": 48.9533,
+ "rise_swish": 48.9333,
+ "leap_land": 49.22,
+ "herald_drum": 49.1304,
+ "herald_drum#1": 49.1304,
+ "herald_drum#2": 49.5652,
+ "herald_drum#3": 50,
+ "herald_drum#4": 50.4348,
+ "herald_drum#5": 50.8696,
+ "herald_drum#6": 51.3043,
+ "herald_drum#7": 52.12,
+ "herald_roll": [
+  51.4,
+  52.12
+ ],
+ "whip_doors": [
+  51.0933,
+  51.36
+ ],
+ "treasury_doors": [
+  51.3333,
+  51.9533
+ ],
+ "treasure_burst": 51.52,
+ "glint": 51.55,
+ "glint#1": 51.55,
+ "glint#2": 51.64,
+ "glint#3": 51.73,
+ "glint#4": 51.82,
+ "glint#5": 51.91,
+ "glint#6": 52,
+ "whip_back": [
+  51.72,
+  52.05
+ ],
+ "faint": [
+  52.09,
+  52.51
+ ],
+ "dizzy": [
+  52.59,
+  53.69
+ ],
+ "aerial_whoosh": [
+  52.12,
+  53.0533
+ ],
+ "whip_west": [
+  52.4533,
+  52.82
+ ],
+ "fly_road": [
+  53.26,
+  54.1933
+ ],
+ "hooves": [
+  53.36,
+  54.4933
+ ],
+ "whip_north": [
+  54.28,
+  57.46
+ ],
+ "x4_dive": [
+  57.3267,
+  58.6167
+ ],
+ "DIVE_TIP": 57.9267,
+ "pocket_jingle": [
+  58.08,
+  59.34
+ ],
+ "counter_slap": 59.78,
+ "coin_take": 60.2,
+ "phone_six": [
+  60.56,
+  61.31
+ ],
+ "samosa_munch": 60.08,
+ "samosa_munch#1": 60.08,
+ "samosa_munch#2": 60.38,
+ "samosa_munch#3": 60.79,
+ "samosa_munch#4": 61.58,
+ "samosa_munch#5": 62.17,
+ "samosa_munch#6": 64.96,
+ "coin_bounce": 63.14,
+ "coin_bounce#1": 63.14,
+ "coin_bounce#2": 63.38,
+ "deflate": [
+  63.56,
+  64.31
+ ],
+ "coin_flip": [
+  64.96,
+  65.7333
+ ],
+ "x5_fort": [
+  65.1833,
+  65.72
+ ],
+ "palm_land": 65.72,
+ "ting_copy": 68.36,
+ "ting_copy#1": 68.36,
+ "ting_copy#2": 68.94,
+ "ting_copy#3": 69.38,
+ "boing": 69.65,
+ "final_wink": 70.36
+}

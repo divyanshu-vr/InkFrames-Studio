@@ -1,0 +1,51 @@
+# label | image (relative to refs/) | crop x0,y0,x1,y1 (fractions) | k
+nl07 Payag night c1640: whole | night_lake/nl_07_travellers_round_lamp_at_night_payag_c1640_sdma.jpg | 0.03,0.05,0.97,0.95 | 7
+nl07 Payag: sky strip | night_lake/nl_07_travellers_round_lamp_at_night_payag_c1640_sdma.jpg | 0.25,0.05,0.6,0.2 | 3
+nl09 procession c1740: sky | night_lake/nl_09_wedding_procession_night_torches_fireworks_c1740.jpg | 0.15,0.12,0.85,0.3 | 4
+nl09 procession: crowd | night_lake/nl_09_wedding_procession_night_torches_fireworks_c1740.jpg | 0.15,0.35,0.85,0.9 | 8
+nl12 dawn lake Bharatpur: sky | night_lake/nl_12_dawn_mist_lake_keoladeo_bharatpur_ccby.jpg | 0,0,1,0.3 | 3
+nl12 dawn lake: far trees | night_lake/nl_12_dawn_mist_lake_keoladeo_bharatpur_ccby.jpg | 0,0.32,1,0.52 | 3
+nl12 dawn lake: water | night_lake/nl_12_dawn_mist_lake_keoladeo_bharatpur_ccby.jpg | 0,0.58,1,1 | 4
+nl14 diya niche wall | night_lake/nl_14_diya_wall_niches_ccbyncnd.jpg | | 5
+nl11 diya flame | night_lake/nl_11_clay_diya_flame.jpg | | 6
+nl06 lake lamps: lake only | night_lake/nl_06_lake_lamps_fireworks_c1760_cma.jpg | 0.32,0.4,0.72,0.52 | 3
+wc01 brazier group c1750 | winter_court/wc_01_men_round_a_brazier_c1750_sdma.jpg | 0.05,0.05,0.95,0.95 | 8
+wc03 Pausha Kangra c1835 | winter_court/wc_03_month_of_pausha_kangra_c1835_brazier_quilts.jpg | 0.05,0.05,0.95,0.95 | 8
+wc04 jali light | winter_court/wc_04_light_through_jali_humayuns_tomb.jpg | | 5
+ak01 Akbarnama Fathpur: architecture | akbar/ak_01_akbar_receiving_sons_at_fathpur_1573_akbarnama.jpg | 0.15,0.1,0.85,0.4 | 6
+ak02 Akbarnama court 1577: architecture | akbar/ak_02_akbar_greeting_rajput_rulers_1577_akbarnama.jpg | 0.1,0.06,0.9,0.4 | 6
+ak02 Akbarnama court 1577: courtiers | akbar/ak_02_akbar_greeting_rajput_rulers_1577_akbarnama.jpg | 0.1,0.4,0.9,0.9 | 9
+ak05 Ibadat Khana night: sky | akbar/ak_05_jesuits_ibadat_khana_night_nar_singh_c1605.jpg | 0.08,0.07,0.5,0.17 | 3
+ak05 Ibadat Khana night: court | akbar/ak_05_jesuits_ibadat_khana_night_nar_singh_c1605.jpg | 0.06,0.18,0.94,0.7 | 9
+ak06 throne scene c1603 | akbar/ak_06_abul_fazl_presenting_akbarnama_govardhan_c1603.jpg | 0.1,0.1,0.9,0.6 | 9
+ak09 small court c1600 | akbar/ak_09_elderly_akbar_receives_murtaza_khan_c1600_cbl.jpg | 0.15,0.2,0.88,0.9 | 9
+ak10 Akbar lion calf c1630: figure | akbar/ak_10_akbar_with_lion_and_calf_govardhan_c1630_met.jpg | 0.3,0.3,0.7,0.8 | 6
+co01 Tansen c1585 | costume/co_01_tansen_portrait_c1585_national_museum.jpg | | 5
+co03 Hamzanama c1570 | costume/co_03_hamzanama_soldiers_grooms_c1570.jpg | 0.03,0.03,0.97,0.97 | 9
+co05 naqqara musicians | costume/co_05_naqqara_khana_musicians_akbarnama_c1590.jpg | | 9
+co04 construction workers | costume/co_04_building_fatehpur_elephant_gate_workers_tulsi_c1590_va.jpg | 0.08,0.05,0.92,0.95 | 8
+is01 peacock silhouette | india_signal/is_01_peacock_on_wall_silhouette.jpg | | 4
+is07 marigold | india_signal/is_07_marigold_garlands.jpg | | 4
+is08 parakeets on red stone | india_signal/is_08_parakeets_on_red_sandstone_bracket.jpg | | 6
+is10 house crow | india_signal/is_10_house_crow.jpg | 0.25,0.1,0.8,0.95 | 5
+is05 lota | india_signal/is_05_brass_lota.jpg | 0.15,0.1,0.85,0.95 | 4
+is11 neem | india_signal/is_11_neem_foliage.jpg | | 4
+is12 tulsi courtyard | india_signal/is_12_tulsi_planter_in_house_courtyard.jpg | | 6
+ck03 chulha fire | cooking/ck_03_chulha_pot_wood_fire_north_india.jpg | 0.3,0.2,0.9,1 | 6
+ck09 khichdi | cooking/ck_09_khichdi_dal_rice.jpg | 0.05,0.1,0.6,0.9 | 5
+ck11 bamboo poles | cooking/ck_11_bamboo_pole_seller_jodhpur.jpg | 0.1,0,0.5,0.75 | 5
+ck13 hanging pot sling | cooking/ck_13_hanging_pot_rope_sling_shika_cc0.jpg | 0.3,0,0.75,0.5 | 5
+ck14 firewood | cooking/ck_14_firewood_bundle_on_head_ccbysa.jpg | 0.3,0.05,0.75,0.3 | 4
+ck02 Ni'matnama c1500 | cooking/ck_02_nimatnama_sultan_cooks_pots_c1500.jpg | 0,0.12,1,0.95 | 8
+ck04 soot handis | cooking/ck_04_soot_black_clay_handis_on_chulha.jpg | 0.1,0.55,0.75,1 | 4
+mc01 scaffolding Kolkata | modern_callback/mc_01_bamboo_scaffolding_kolkata_workers.jpg | | 7
+mc02 highrise scaffold | modern_callback/mc_02_bamboo_scaffolding_highrise_from_below.jpg | | 6
+mc05 unfinished frame | modern_callback/mc_05_unfinished_concrete_frame_rebar.jpg | 0.2,0.35,0.85,0.9 | 6
+mc07 sign street | modern_callback/mc_07_work_in_progress_inconvenience_regretted_sign_ccbyncsa.jpg | | 6
+mc06 alaav | modern_callback/mc_06_winter_street_bonfire_alaav_2017.jpg | | 7
+bb01 Birbal 19c | birbal/bb_01_birbal_portrait_19c_commons.jpg | 0.1,0.1,0.95,0.98 | 8
+bb02 Birbal Jaipur c1890 | birbal/bb_02_rajah_birbar_nandalal_jaipur_c1890_va.jpg | 0.35,0.3,0.75,0.9 | 7
+bb04 Birbal modern | birbal/bb_04_modern_popular_birbal_illustration_2023_ccbysa.jpg | | 6
+co12 night procession: torches | costume/co_12_night_procession_torch_bearers_19c_wellcome.jpg | 0,0.35,1,0.6 | 6
+fs09 khwabgah | fatehpur_sikri/fs_09_khwabgah_diwan_khana_i_khas.jpg | 0,0.2,1,0.8 | 5
+fs20 ridge 1860s | fatehpur_sikri/fs_20_ruins_on_ridge_from_plain_1860s.jpg | | 4

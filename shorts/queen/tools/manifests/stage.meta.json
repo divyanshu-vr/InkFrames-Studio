@@ -1,0 +1,35 @@
+{
+ "bg_01.jpg": {
+  "page": "https://commons.wikimedia.org/wiki/File:Bal_Gandharva.jpg",
+  "title": "File:Bal Gandharva.jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "author": "Unknown authorUnknown author",
+  "date": "c. 1940s",
+  "credit": "https://www.instagram.com/p/DTNVQ_Bk899/?img_index=2",
+  "orig": "609x768",
+  "saved": "609x768"
+ },
+ "bg_02.jpg": {
+  "page": "https://commons.wikimedia.org/wiki/File:Bal_Gandharv.jpg",
+  "title": "File:Bal Gandharv.jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "author": "Mauj magazine",
+  "date": "1924, Diwali issue (Diwali anka)",
+  "credit": "Mauj Marathi magazine p. 22",
+  "orig": "473x768",
+  "saved": "473x768"
+ },
+ "bg_03.jpg": {
+  "page": "https://commons.wikimedia.org/wiki/File:Portrate_of_Balgandharv.jpg",
+  "title": "File:Portrate of Balgandharv.jpg",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "कल्याणी कोतकर",
+  "date": "2020-02-11",
+  "credit": "Own work",
+  "orig": "3120x4160",
+  "saved": "1280x1707"
+ }
+}

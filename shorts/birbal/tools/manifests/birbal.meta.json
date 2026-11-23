@@ -1,0 +1,57 @@
+{
+ "bb_01_birbal_portrait_19c_commons.jpg": {
+  "page": "https://commons.wikimedia.org/wiki/File:Birbal.jpg",
+  "title": "File:Birbal.jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "author": "Mughal painter",
+  "date": "between 1800 and 1885date QS:P,+1850-00-00T00:00:00Z/7,P1319,+1800-00-00T00:00:0",
+  "credit": "Birbal",
+  "orig": "412x816",
+  "saved": "412x816"
+ },
+ "bb_04_modern_popular_birbal_illustration_2023_ccbysa.jpg": {
+  "page": "https://commons.wikimedia.org/wiki/File:Birbal.png",
+  "title": "File:Birbal.png",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Mareykeuh",
+  "date": "2023-01-12",
+  "credit": "Own work",
+  "orig": "799x1198",
+  "saved": "799x1198"
+ },
+ "bb_02_rajah_birbar_nandalal_jaipur_c1890_va.jpg": {
+  "page": "https://collections.vam.ac.uk/item/O430470/rajah-birbar-birbal-painting-nandalal",
+  "title": "",
+  "licence": "Artwork public domain (c. 1890); photo © Victoria and Albert Museum, London: reference only",
+  "licence_url": "",
+  "author": "Nandalal, Jaipur",
+  "date": "c. 1890 (V&A IS.26-1990)",
+  "credit": "",
+  "orig": "1400x1867",
+  "saved": "1400x1867"
+ },
+ "bb_05_tv_title_card_akbar_birbal_big_magic_copyright.jpg": {
+  "page": "https://en.wikipedia.org/wiki/File:Akbar_Birbal-Title_card.jpg",
+  "title": "",
+  "licence": "© Big Magic (fair-use title card on English Wikipedia): look only, never in the video",
+  "licence_url": "",
+  "author": "Big Magic",
+  "date": "2014",
+  "credit": "",
+  "orig": "362x275",
+  "saved": "362x275"
+ },
+ "bb_06_tv_poster_akbar_ka_bal_birbal_2020_copyright.jpg": {
+  "page": "https://en.wikipedia.org/wiki/File:Akbarkabalbirbal.jpg",
+  "title": "",
+  "licence": "© Star Bharat (fair-use poster on English Wikipedia): look only, never in the video",
+  "licence_url": "",
+  "author": "Star Bharat",
+  "date": "2020",
+  "credit": "",
+  "orig": "421x237",
+  "saved": "421x237"
+ }
+}

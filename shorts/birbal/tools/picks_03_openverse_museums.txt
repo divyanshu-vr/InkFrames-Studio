@@ -1,0 +1,9 @@
+# Picks from Openverse (tag ov1) and direct museum image URLs.
+
+birbal | url | bb_02_rajah_birbar_nandalal_jaipur_c1890_va.jpg | https://framemark.vam.ac.uk/collections/2013GL3793/full/1400,/0/default.jpg | https://collections.vam.ac.uk/item/O430470/rajah-birbar-birbal-painting-nandalal | Artwork public domain (c. 1890); photo © Victoria and Albert Museum, London: reference only | Nandalal, Jaipur | c. 1890 (V&A IS.26-1990) | PAINTING c. 1890 (Nandalal, Jaipur; V&A IS.26-1990, inscribed Raja Birbhal): Birbal as a 19th-century court painter imagined him: white tunic, pink trousers, turban, holding a sword. L by 300 years: one of a set of portraits of Akbar's famous courtiers made for the Jaipur court; shows that even the 'traditional' Birbal is a later invention.
+
+modern_callback | ov1 | 23 | mc_07_work_in_progress_inconvenience_regretted_sign_ccbyncsa.jpg | PHOTO c. 2008 (Flickr, CC BY-NC-SA: look only): a WORK IN PROGRESS / INCONVENIENCE REGRETTED board lying in a dug-up Mumbai street between old stone buildings, rubble, cement bags, a man walking past. The exact wording and red-on-white look of the Indian public-works apology board.
+
+akbar | ov1 | 41 | ak_12_square_mohur_of_akbar_lacma_cc0.jpg | COIN (LACMA M.77.55.11, public-domain image via rawpixel): a SQUARE gold mohur of Akbar, about 2 cm across, with slightly rounded corners: a lozenge frame set inside the square, small scroll fillers in the four corners. Real coin shape and thickness for the prize. The legend inside the lozenge is the Islamic creed (kalima): copy the SHAPE and the frame only, never the writing.
+
+fatehpur_sikri | ov1 | 45 | fs_24_panch_mahal_low_warm_light_ccbync.jpg | PHOTO (Flickr, CC BY-NC: look only): Panch Mahal from below in low, warm, hazy light: stone glowing rose-orange on the lit faces, plum-brown in the shade, a pale dusty sky. Golden-hour stone colour for the dusk courtyard skyline.

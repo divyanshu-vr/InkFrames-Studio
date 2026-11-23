@@ -1,0 +1,716 @@
+{
+ "sample_rate": 48000,
+ "samples": 3547200,
+ "expected_samples": 3547200,
+ "picture_frames": 2217.0,
+ "length_ok": true,
+ "seconds": 73.9,
+ "frames": 2217.0,
+ "I": -14.01,
+ "TP": -1.3,
+ "sample_peak": -1.31,
+ "clipped_samples": 0,
+ "dc": [
+  -0.000557,
+  -0.000556
+ ],
+ "first_last_10ms_rms_db": [
+  -21.4,
+  -66.4
+ ],
+ "stems_sum_error_db": -143.2,
+ "voice_correlation_with_input": 0.99636,
+ "hf_spikes_music": [],
+ "hf_spikes_music_n": 0,
+ "hf_spikes_sfx": [],
+ "hf_spikes_sfx_n": 0,
+ "stressed_words": {
+  "Indian": [
+   0.18,
+   15.1,
+   30.4
+  ],
+  "hung": [
+   0.96,
+   8.2,
+   16.3
+  ],
+  "pot": [
+   1.8,
+   10.8,
+   27.3
+  ],
+  "ten": [
+   2.06,
+   8.0,
+   20.0
+  ],
+  "fire#1": [
+   3.16,
+   8.0,
+   25.5
+  ],
+  "waited": [
+   3.94,
+   11.1,
+   28.4
+  ],
+  "legend": [
+   4.552,
+   15.2,
+   36.4
+  ],
+  "dare": [
+   5.852,
+   8.1,
+   12.7
+  ],
+  "Akbar": [
+   7.806,
+   10.5,
+   30.7
+  ],
+  "thousand": [
+   8.826,
+   11.1,
+   22.7
+  ],
+  "gold": [
+   9.126,
+   11.1,
+   23.2
+  ],
+  "anyone": [
+   9.906,
+   9.6,
+   25.6
+  ],
+  "ice-cold": [
+   11.146,
+   9.4,
+   18.7
+  ],
+  "sunrise": [
+   12.286,
+   10.4,
+   25.3
+  ],
+  "poor": [
+   13.088,
+   18.2,
+   29.1
+  ],
+  "wades": [
+   13.588,
+   14.0,
+   19.9
+  ],
+  "midnight": [
+   14.548,
+   16.6,
+   21.5
+  ],
+  "shivering": [
+   15.32,
+   10.9,
+   27.0
+  ],
+  "dawn": [
+   16.06,
+   16.8,
+   21.4
+  ],
+  "blue": [
+   16.822,
+   16.3,
+   20.4
+  ],
+  "standing": [
+   17.722,
+   14.3,
+   25.5
+  ],
+  "staring": [
+   18.966,
+   15.1,
+   18.4
+  ],
+  "lamp#1": [
+   20.186,
+   9.5,
+   26.1
+  ],
+  "window": [
+   21.506,
+   9.6,
+   22.9
+  ],
+  "pounces": [
+   22.666,
+   7.5,
+   31.0
+  ],
+  "Aha": [
+   23.418,
+   12.7,
+   38.4
+  ],
+  "warm": [
+   24.99,
+   15.4,
+   29.4
+  ],
+  "No": [
+   25.57,
+   15.1,
+   15.1
+  ],
+  "gold#2": [
+   25.73,
+   14.0,
+   22.8
+  ],
+  "Next": [
+   26.31,
+   16.3,
+   33.1
+  ],
+  "weird": [
+   27.33,
+   11.5,
+   28.2
+  ],
+  "smartest": [
+   28.91,
+   14.3,
+   28.3
+  ],
+  "Birbal#1": [
+   29.97,
+   7.9,
+   23.6
+  ],
+  "skips": [
+   30.35,
+   9.1,
+   23.1
+  ],
+  "khichdi#1": [
+   31.89,
+   8.2,
+   24.9
+  ],
+  "cooked": [
+   32.31,
+   8.1,
+   16.6
+  ],
+  "noon": [
+   32.95,
+   17.1,
+   28.0
+  ],
+  "cooking#2": [
+   33.802,
+   11.1,
+   26.4
+  ],
+  "sunset": [
+   34.582,
+   18.3,
+   31.2
+  ],
+  "cooking#3": [
+   35.394,
+   8.0,
+   22.3
+  ],
+  "delighted": [
+   36.566,
+   8.2,
+   23.6
+  ],
+  "cleverest": [
+   37.878,
+   15.1,
+   24.2
+  ],
+  "beaten": [
+   38.538,
+   8.0,
+   14.3
+  ],
+  "dal": [
+   39.278,
+   7.9,
+   12.0
+  ],
+  "marches": [
+   40.538,
+   7.9,
+   20.1
+  ],
+  "finds": [
+   41.538,
+   11.9,
+   20.7
+  ],
+  "this": [
+   41.838,
+   14.8,
+   27.9
+  ],
+  "Birbal!": [
+   42.77,
+   11.5,
+   31.9
+  ],
+  "cooking#4": [
+   43.662,
+   13.4,
+   28.1
+  ],
+  "hiding": [
+   44.402,
+   16.2,
+   34.3
+  ],
+  "cat": [
+   45.062,
+   17.3,
+   27.5
+  ],
+  "look": [
+   46.642,
+   7.9,
+   23.3
+  ],
+  "Give": [
+   47.382,
+   8.0,
+   24.5
+  ],
+  "time": [
+   47.682,
+   10.6,
+   25.8
+  ],
+  "never": [
+   48.494,
+   18.6,
+   22.7
+  ],
+  "cook": [
+   48.674,
+   12.7,
+   24.1
+  ],
+  "there": [
+   49.074,
+   9.8,
+   22.2
+  ],
+  "Majesty": [
+   49.974,
+   9.1,
+   24.2
+  ],
+  "fire#2": [
+   50.754,
+   11.7,
+   27.4
+  ],
+  "closer": [
+   51.254,
+   13.3,
+   28.6
+  ],
+  "lamp#3": [
+   51.914,
+   10.7,
+   28.7
+  ],
+  "right": [
+   52.874,
+   12.2,
+   29.2
+  ],
+  "across": [
+   53.354,
+   16.0,
+   26.6
+  ],
+  "lamp#4": [
+   54.346,
+   16.1,
+   22.4
+  ],
+  "less": [
+   54.946,
+   14.4,
+   18.0
+  ],
+  "moon": [
+   55.726,
+   17.9,
+   24.5
+  ],
+  "Wait": [
+   56.246,
+   25.9,
+   25.9
+  ],
+  "what": [
+   56.506,
+   29.0,
+   29.1
+  ],
+  "heat#1": [
+   57.428,
+   11.7,
+   14.9
+  ],
+  "thin": [
+   57.928,
+   9.3,
+   20.7
+  ],
+  "bonfire": [
+   59.04,
+   8.6,
+   20.0
+  ],
+  "Twice": [
+   59.68,
+   14.4,
+   22.3
+  ],
+  "quarter": [
+   61.06,
+   15.1,
+   23.3
+  ],
+  "Ten": [
+   61.94,
+   21.2,
+   22.7
+  ],
+  "hundredth": [
+   63.052,
+   11.2,
+   13.1
+  ],
+  "looks": [
+   64.052,
+   10.4,
+   27.6
+  ],
+  "pot#2": [
+   64.512,
+   8.0,
+   17.6
+  ],
+  "fire#3": [
+   65.304,
+   23.2,
+   27.1
+  ],
+  "laughs": [
+   66.076,
+   10.9,
+   19.0
+  ],
+  "pays": [
+   66.776,
+   15.6,
+   26.3
+  ],
+  "coin": [
+   67.796,
+   8.0,
+   18.0
+  ],
+  "day": [
+   69.418,
+   15.8,
+   29.7
+  ],
+  "job": [
+   70.058,
+   15.1,
+   29.1
+  ],
+  "drags": [
+   70.278,
+   10.0,
+   25.8
+  ],
+  "forever": [
+   70.778,
+   12.6,
+   23.6
+  ],
+  "Hindi": [
+   71.35,
+   13.5,
+   21.8
+  ],
+  "ask": [
+   71.85,
+   8.2,
+   19.5
+  ],
+  "cooking#5": [
+   72.61,
+   9.3,
+   28.3
+  ],
+  "Birbal#4": [
+   72.87,
+   10.0,
+   28.6
+  ],
+  "khichdi?": [
+   73.27,
+   30.8,
+   40.4
+  ]
+ },
+ "stressed_min_voice_minus_bed_db": {
+  "word": "pounces",
+  "db": 7.5
+ },
+ "stressed_min_voice_minus_sfx_db": {
+  "word": "dal",
+  "db": 12.0
+ },
+ "stressed_under_bed_min": [],
+ "stressed_masked_by_sfx": [],
+ "section_speech_margin_lu": {
+  "hook": {
+   "median": 9.8,
+   "p10": 7.6
+  },
+  "dare": {
+   "median": 9.7,
+   "p10": 6.4
+  },
+  "midnight": {
+   "median": 13.5,
+   "p10": 9.0
+  },
+  "lamp": {
+   "median": 11.4,
+   "p10": 7.3
+  },
+  "pounce": {
+   "median": 14.8,
+   "p10": 8.4
+  },
+  "court": {
+   "median": 10.9,
+   "p10": 7.0
+  },
+  "home": {
+   "median": 8.7,
+   "p10": 6.6
+  },
+  "noon": {
+   "median": 11.0,
+   "p10": 7.2
+  },
+  "sunset": {
+   "median": 13.2,
+   "p10": 6.6
+  },
+  "mock": {
+   "median": 10.0,
+   "p10": 7.8
+  },
+  "march": {
+   "median": 10.3,
+   "p10": 5.4
+  },
+  "talk": {
+   "median": 11.6,
+   "p10": 8.2
+  },
+  "answer": {
+   "median": 11.2,
+   "p10": 5.6
+  },
+  "fact": {
+   "median": 14.8,
+   "p10": 12.1
+  },
+  "explain": {
+   "median": 12.3,
+   "p10": 8.0
+  },
+  "look": {
+   "median": 12.5,
+   "p10": 9.3
+  },
+  "laugh": {
+   "median": 10.8,
+   "p10": 5.8
+  },
+  "today": {
+   "median": 11.7,
+   "p10": 8.3
+  }
+ },
+ "sections_under_p10_min": [],
+ "before_wait_music_rms_db": -240.0,
+ "before_wait_sfx_rms_db": -48.8,
+ "before_wait_mix_rms_db": -31.7,
+ "mix_rms_db": -16.9,
+ "wait_what_music_rms_db": -69.5,
+ "wait_what_voice_minus_bed_db": 26.5,
+ "last_word": "khichdi?",
+ "last_word_voice_rms_db": -18.4,
+ "last_word_bed_rms_db": -48.5,
+ "last_word_sfx_rms_db": -56.8,
+ "last_word_margin_db": 30.8,
+ "after_last_word_bed_rms_db": -35.6,
+ "cooker_whistles_db_over_before": [
+  14.4,
+  16.0,
+  13.5
+ ],
+ "sync_max_frame_error": 0.0,
+ "events_n": 95,
+ "events_synced_to_picture": 69,
+ "markers_synced_to_picture": 27,
+ "picture_files_newer_than_events_json": [],
+ "bed_bands_pct": {
+  "hook": {
+   "sub/low": 19.79,
+   "low-mid": 42.82,
+   "mid": 36.51,
+   "presence": 0.64,
+   "air": 0.09
+  },
+  "dare": {
+   "sub/low": 20.73,
+   "low-mid": 23.68,
+   "mid": 52.39,
+   "presence": 2.97,
+   "air": 0.23
+  },
+  "midnight": {
+   "sub/low": 1.28,
+   "low-mid": 1.01,
+   "mid": 86.17,
+   "presence": 11.4,
+   "air": 0.05
+  },
+  "lamp": {
+   "sub/low": 1.58,
+   "low-mid": 2.23,
+   "mid": 86.3,
+   "presence": 9.74,
+   "air": 0.05
+  },
+  "pounce": {
+   "sub/low": 5.88,
+   "low-mid": 43.35,
+   "mid": 48.13,
+   "presence": 2.33,
+   "air": 0.3
+  },
+  "court": {
+   "sub/low": 9.65,
+   "low-mid": 7.73,
+   "mid": 80.92,
+   "presence": 1.58,
+   "air": 0.07
+  },
+  "home": {
+   "sub/low": 24.64,
+   "low-mid": 42.28,
+   "mid": 32.4,
+   "presence": 0.5,
+   "air": 0.06
+  },
+  "noon": {
+   "sub/low": 21.43,
+   "low-mid": 24.2,
+   "mid": 50.03,
+   "presence": 3.92,
+   "air": 0.21
+  },
+  "sunset": {
+   "sub/low": 32.04,
+   "low-mid": 27.13,
+   "mid": 36.91,
+   "presence": 3.62,
+   "air": 0.15
+  },
+  "mock": {
+   "sub/low": 12.16,
+   "low-mid": 60.66,
+   "mid": 24.52,
+   "presence": 2.51,
+   "air": 0.1
+  },
+  "march": {
+   "sub/low": 53.54,
+   "low-mid": 20.4,
+   "mid": 24.62,
+   "presence": 1.24,
+   "air": 0.13
+  },
+  "talk": {
+   "sub/low": 20.5,
+   "low-mid": 35.02,
+   "mid": 42.75,
+   "presence": 1.42,
+   "air": 0.12
+  },
+  "answer": {
+   "sub/low": 2.16,
+   "low-mid": 70.84,
+   "mid": 26.07,
+   "presence": 0.72,
+   "air": 0.07
+  },
+  "fact": {
+   "sub/low": 3.07,
+   "low-mid": 1.52,
+   "mid": 83.78,
+   "presence": 9.54,
+   "air": 1.84
+  },
+  "explain": {
+   "sub/low": 10.4,
+   "low-mid": 37.77,
+   "mid": 42.3,
+   "presence": 8.72,
+   "air": 0.49
+  },
+  "look": {
+   "sub/low": 3.03,
+   "low-mid": 56.62,
+   "mid": 37.6,
+   "presence": 2.54,
+   "air": 0.1
+  },
+  "laugh": {
+   "sub/low": 16.93,
+   "low-mid": 28.26,
+   "mid": 51.58,
+   "presence": 2.22,
+   "air": 0.81
+  },
+  "today": {
+   "sub/low": 21.48,
+   "low-mid": 39.23,
+   "mid": 35.71,
+   "presence": 3.45,
+   "air": 0.1
+  }
+ },
+ "FAILS": "none",
+ "PASS": true
+}

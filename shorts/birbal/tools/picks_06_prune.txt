@@ -1,0 +1,20 @@
+# Prune: redundant or weak references removed so every kept file earns its place (quality over quantity).
+fatehpur_sikri | drop | fs_12_birbal_house_1860s_lacma.jpg
+fatehpur_sikri | drop | fs_14_jodha_bai_carved_niche.jpg
+fatehpur_sikri | drop | fs_15_astrologers_seat_serpentine_brackets.jpg
+fatehpur_sikri | drop | fs_17_view_through_jali_hole.jpg
+fatehpur_sikri | drop | fs_24_panch_mahal_low_warm_light_ccbync.jpg
+akbar | drop | ak_08_aged_akbar_govardhan_c1645_cma.jpg
+akbar | drop | ak_11_jahangir_with_portrait_of_akbar_abul_hasan_c1614.jpg
+akbar | drop | ak_14_square_mohur_of_akbar_ahmedabad_1579_ashmolean.jpg
+costume | drop | co_02_feast_tent_courtiers_seated_c1596_cma.jpg
+costume | drop | co_06_chobdars_mace_bearers_1912.jpg
+costume | drop | co_08_peasant_ploughing_skinner_album_1825.jpg
+cooking | drop | ck_07_potter_wheel_clay_pot_shapes_19c_wellcome.jpg
+cooking | drop | ck_08_clay_handi_flames.jpg
+cooking | drop | ck_10_bamboo_poles_closeup.jpg
+night_lake | drop | nl_08_hunters_torch_night_landscape.jpg
+night_lake | drop | nl_13_dense_winter_fog_bharatpur_ccbyncsa.jpg
+modern_callback | drop | mc_04_plasterers_bamboo_scaffold_grey_house_howrah.jpg
+india_signal | drop | is_03_peacock_on_old_fort_wall.jpg
+india_signal | drop | is_06_green_parakeet_company_school_c1820_cma.jpg

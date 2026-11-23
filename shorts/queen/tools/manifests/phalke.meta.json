@@ -1,0 +1,35 @@
+{
+ "ph_01_film_strip.jpg": {
+  "page": "https://commons.wikimedia.org/wiki/File:Phalke.jpg",
+  "title": "File:Phalke.jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "author": "Palaviprabhu at English Wikipedia",
+  "date": "1930sdate QS:P,+1930-00-00T00:00:00Z/8",
+  "credit": "scanned from personal collection",
+  "orig": "681x1211",
+  "saved": "681x1211"
+ },
+ "ph_02_portrait_1918.jpg": {
+  "page": "https://commons.wikimedia.org/wiki/File:Mr_D_G_Phalke.jpg",
+  "title": "File:Mr D G Phalke.jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "author": "AnonymousUnknown author",
+  "date": "1918",
+  "credit": "The Modern Review, 1918 https://archive.org/details/ModernReview/1918_v23_jan-June/page/516/mode/1up",
+  "orig": "965x1052",
+  "saved": "960x1047"
+ },
+ "ph_03.jpg": {
+  "page": "https://commons.wikimedia.org/wiki/File:D_G_Phalke.jpg",
+  "title": "File:D G Phalke.jpg",
+  "licence": "Public domain",
+  "licence_url": "",
+  "author": "Unknown authorUnknown author",
+  "date": "1918",
+  "credit": "The Modern Review. May 1918",
+  "orig": "438x461",
+  "saved": "330x347"
+ }
+}
