@@ -1,4 +1,4 @@
-# Line endings: store LF in the repo, check out native.
+# Line endings: LF in the repo and in every checkout.
 * text=auto eol=lf
 
 # Media goes through Git LFS so the repo stays fast.
