@@ -65,7 +65,7 @@ This section overrides older text in this skill wherever they disagree: the veri
 ### 2. The user is the reviewer
 - No verifier agents, no "independent review", no QA agent looking at frames for style. Agents fix exactly what the user's notes say and stop.
 - **Live preview.** Start it in the background at every gate and give the user the link:
-  `TEMP="$(cygpath -m "$PWD")/remotion-tmp" TMP="$TEMP" npx remotion studio src/sandboxes/<film>_main/index.tsx --no-open --port 3987`
+  `TEMP="$(pwd -W 2>/dev/null || pwd)/remotion-tmp" TMP="$TEMP" npx remotion studio src/sandboxes/<film>_main/index.tsx --no-open --port 3987`
   It is ready in about 30 s at http://localhost:3987, reloads when a file is saved, plays the voice, and shows the shot label and the film frame on screen.
 - **Motion with sound.** A half-size review file with the labels burned in:
   `./.venv/Scripts/python.exe scripts/<film>_render.py out/<film>/review r1 --scale 0.5 --preview`

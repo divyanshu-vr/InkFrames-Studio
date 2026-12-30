@@ -94,7 +94,7 @@ for k, (x, y) in enumerate(fixed):
         print("chunk", k, "exists, skipping", flush=True); continue
     for attempt in range(3):
         t0 = time.time()
-        cmd = (f'npx remotion render "{entry}" RocketsShort "{out}" --codec h264 --crf {crf} --scale {scale} --gl=angle '
+        cmd = (f'npx remotion render "{entry}" RocketsShort "{out}" --codec h264 --crf {crf} --scale {scale} '
                f'--concurrency={conc} --frames={x}-{y} --timeout=240000 --log=error{props_arg}')
         r = subprocess.run(cmd, shell=True, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         ok = r.returncode == 0 and os.path.exists(out)

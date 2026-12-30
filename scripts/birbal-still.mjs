@@ -11,6 +11,7 @@
 //   cast sheet (PNG, scale 1): ... BirbalCast out/birbal/x/c_ '[{"name":"p0","props":{"page":0,"cols":7,"rows":3,"only":["C "]}}]'
 //   env BIRBAL_DIR=src/videos/birbal_<role> picks the shot table a "shot" spec is resolved against (default: main).
 // Specs render to <outPrefix><name>.jpg (quality 90) at `scale` (default 0.5); cast sheets to .png at scale 1.
+import { chromeMode, chromiumOptions } from "./browser.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -37,7 +38,6 @@ if (specs.some((s) => s.shot !== undefined)) {
 }
 const sheet = /Cast(Sheet)?$/.test(comp);
 fs.mkdirSync(path.dirname(path.resolve(prefix + "x")), { recursive: true });
-const chromiumOptions = { gl: "angle" };
 const t0 = Date.now();
 const serveUrl = await bundle({ entryPoint: path.resolve(entry), publicDir: filmPublic(ROOT) });
 console.log("bundled in", ((Date.now() - t0) / 1000).toFixed(1) + "s");
@@ -51,9 +51,9 @@ for (const s of specs) {
   const inputProps = s.props ?? {};
   const out = `${prefix}${s.name}.${sheet ? "png" : "jpg"}`;
   try {
-    const composition = await selectComposition({ serveUrl, id: comp, inputProps, chromiumOptions });
+    const composition = await selectComposition({ serveUrl, id: comp, inputProps, chromiumOptions, chromeMode });
     await renderStill({ composition, serveUrl, frame: s.frame ?? 0, output: out, imageFormat: sheet ? "png" : "jpeg", ...(sheet ? {} : { jpegQuality: 90 }),
-      scale: sheet ? 1 : Number(scale), inputProps, chromiumOptions, timeoutInMilliseconds: 240000, onBrowserLog });
+      scale: sheet ? 1 : Number(scale), inputProps, chromiumOptions, chromeMode, timeoutInMilliseconds: 240000, onBrowserLog });
     console.log("still", out, s.frame !== undefined ? `f${s.frame}` : "", ((Date.now() - t1) / 1000).toFixed(1) + "s");
   } catch (e) { failed++; console.error("FAILED", out, String(e && e.message ? e.message : e).slice(0, 1200)); }
 }

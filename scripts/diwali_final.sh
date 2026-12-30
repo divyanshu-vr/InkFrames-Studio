@@ -3,10 +3,10 @@
 # usage: bash scripts/diwali_final.sh [crf]
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export TEMP="$(cygpath -m "$PWD")/remotion-tmp"; export TMP="$TEMP"
+export TEMP="$(pwd -W 2>/dev/null || pwd)/remotion-tmp"; export TMP="$TEMP"
 OUT=out/diwali/final; mkdir -p "$OUT"
 CRF=${1:-16}
-npx remotion render src/index.ts DiwaliShort "$OUT/video_raw.mp4" --codec h264 --crf "$CRF" --scale 1.3333333333333333 --gl=angle --concurrency=2 --timeout=240000
+npx remotion render src/index.ts DiwaliShort "$OUT/video_raw.mp4" --codec h264 --crf "$CRF" --scale 1.3333333333333333 --concurrency=2 --timeout=240000
 ./.venv/Scripts/python.exe -I scripts/diwali_shots.py "$OUT/shots.json"
 MIX=shorts/diwali/audio/mix.wav
 ffmpeg -v error -y -i "$OUT/video_raw.mp4" -i "$MIX" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 320k -ar 48000 -shortest -movflags +faststart "$OUT/diwali_final.mp4"
