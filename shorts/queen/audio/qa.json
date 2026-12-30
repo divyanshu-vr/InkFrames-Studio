@@ -1,0 +1,509 @@
+{
+ "sample_rate": 48000,
+ "samples": 3569600,
+ "expected_samples": 3569600,
+ "picture_frames": 2231.0,
+ "length_ok": true,
+ "seconds": 74.3667,
+ "frames": 2231.0,
+ "I": -14.01,
+ "TP": -1.3,
+ "sample_peak": -1.31,
+ "clipped_samples": 0,
+ "dc": [
+  -0.000493,
+  -0.000493
+ ],
+ "first_last_10ms_rms_db": [
+  -22.0,
+  -72.3
+ ],
+ "stems_sum_error_db": -143.6,
+ "voice_correlation_with_input": 0.99483,
+ "hf_spikes_music": [],
+ "hf_spikes_music_n": 0,
+ "hf_spikes_sfx": [],
+ "hf_spikes_sfx_n": 0,
+ "stressed_words": {
+  "India": [
+   0.0,
+   7.6,
+   183.3
+  ],
+  "shave": [
+   2.06,
+   14.6,
+   25.5
+  ],
+  "moustache": [
+   2.7,
+   10.6,
+   28.0
+  ],
+  "Bombay": [
+   3.552,
+   15.3,
+   29.9
+  ],
+  "Phalke": [
+   5.406,
+   9.0,
+   37.2
+  ],
+  "camera": [
+   8.298,
+   15.9,
+   36.0
+  ],
+  "king": [
+   9.28,
+   17.1,
+   41.3
+  ],
+  "queen": [
+   10.702,
+   8.6,
+   32.2
+  ],
+  "respectable": [
+   12.026,
+   10.2,
+   18.9
+  ],
+  "woman": [
+   13.226,
+   9.4,
+   14.2
+  ],
+  "act": [
+   13.366,
+   8.0,
+   13.2
+  ],
+  "refuse": [
+   16.366,
+   9.5,
+   181.9
+  ],
+  "fortune": [
+   17.77,
+   12.7,
+   186.9
+  ],
+  "marry": [
+   18.67,
+   9.5,
+   183.3
+  ],
+  "married": [
+   20.832,
+   8.8,
+   14.1
+  ],
+  "stuck": [
+   21.464,
+   17.1,
+   73.5
+  ],
+  "tea": [
+   23.116,
+   12.3,
+   31.1
+  ],
+  "staring": [
+   25.076,
+   18.6,
+   38.5
+  ],
+  "cook": [
+   25.716,
+   8.0,
+   25.6
+  ],
+  "delicate": [
+   26.688,
+   8.0,
+   30.4
+  ],
+  "Found": [
+   27.948,
+   8.0,
+   132.1
+  ],
+  "queen#2": [
+   28.328,
+   7.2,
+   166.7
+  ],
+  "yes": [
+   29.22,
+   8.0,
+   181.0
+  ],
+  "five": [
+   29.92,
+   11.3,
+   29.1
+  ],
+  "rupees": [
+   30.62,
+   8.0,
+   29.8
+  ],
+  "son": [
+   33.272,
+   14.7,
+   185.0
+  ],
+  "mourn": [
+   34.692,
+   16.8,
+   182.3
+  ],
+  "alive": [
+   36.952,
+   8.0,
+   28.4
+  ],
+  "Over": [
+   38.096,
+   115.1,
+   115.1
+  ],
+  "dead": [
+   38.536,
+   189.6,
+   189.6
+  ],
+  "body": [
+   38.756,
+   181.7,
+   181.7
+  ],
+  "wins": [
+   40.536,
+   11.1,
+   30.8
+  ],
+  "Off": [
+   41.696,
+   13.5,
+   25.3
+  ],
+  "rolls": [
+   43.236,
+   20.6,
+   37.7
+  ],
+  "hit": [
+   45.948,
+   8.0,
+   35.1
+  ],
+  "weird": [
+   47.068,
+   13.4,
+   26.8
+  ],
+  "Ramayana": [
+   49.908,
+   15.3,
+   35.1
+  ],
+  "Rama": [
+   52.048,
+   15.8,
+   39.2
+  ],
+  "Sita": [
+   53.448,
+   10.0,
+   38.0
+  ],
+  "Wait": [
+   54.228,
+   13.7,
+   45.5
+  ],
+  "what": [
+   54.548,
+   17.6,
+   26.9
+  ],
+  "Indian": [
+   54.708,
+   16.6,
+   41.0
+  ],
+  "double": [
+   56.168,
+   12.0,
+   112.7
+  ],
+  "husband": [
+   57.02,
+   15.2,
+   34.3
+  ],
+  "wife": [
+   57.86,
+   8.0,
+   26.5
+  ],
+  "silent": [
+   59.766,
+   16.5,
+   182.7
+  ],
+  "voice": [
+   60.746,
+   16.1,
+   184.5
+  ],
+  "stage": [
+   62.326,
+   8.0,
+   24.1
+  ],
+  "women": [
+   63.798,
+   8.0,
+   33.4
+  ],
+  "school": [
+   65.03,
+   14.9,
+   130.1
+  ],
+  "queen#3": [
+   67.27,
+   8.0,
+   176.9
+  ],
+  "laughing": [
+   69.202,
+   39.4,
+   176.1
+  ],
+  "chai": [
+   70.864,
+   8.0,
+   123.0
+  ],
+  "cook#4": [
+   72.196,
+   8.0,
+   171.9
+  ],
+  "heroine": [
+   73.736,
+   19.2,
+   182.2
+  ]
+ },
+ "stressed_min_voice_minus_bed_db": {
+  "word": "queen#2",
+  "db": 7.2
+ },
+ "stressed_min_voice_minus_sfx_db": {
+  "word": "act",
+  "db": 13.2
+ },
+ "stressed_under_bed_min": [],
+ "stressed_masked_by_sfx": [],
+ "section_speech_margin_lu": {
+  "hook": {
+   "median": 10.7,
+   "p10": 7.8
+  },
+  "walk": {
+   "median": 8.5,
+   "p10": 4.7
+  },
+  "claps": {
+   "median": 11.4,
+   "p10": 8.8
+  },
+  "dancers": {
+   "median": 10.7,
+   "p10": 6.5
+  },
+  "cook": {
+   "median": 13.7,
+   "p10": 6.9
+  },
+  "moust": {
+   "median": 12.9,
+   "p10": 9.1
+  },
+  "father": {
+   "median": 11.1,
+   "p10": 5.3
+  },
+  "cups": {
+   "median": 10.2,
+   "p10": 6.3
+  },
+  "roll": {
+   "median": 11.5,
+   "p10": 8.4
+  },
+  "hall": {
+   "median": 12.9,
+   "p10": 8.6
+  },
+  "strip": {
+   "median": 11.3,
+   "p10": 7.3
+  },
+  "silent": {
+   "median": 17.0,
+   "p10": 5.9
+  },
+  "stage": {
+   "median": 11.3,
+   "p10": 7.2
+  },
+  "school": {
+   "median": 11.5,
+   "p10": 6.4
+  },
+  "finale": {
+   "median": 10.9,
+   "p10": 7.2
+  }
+ },
+ "sections_under_p10_min": [],
+ "cough_music_rms_db": -86.2,
+ "cough_sfx_rms_db": -58.0,
+ "cough_voice_rms_db": -20.7,
+ "cough_voice_minus_bed_db": 39.3,
+ "mix_rms_db": -17.1,
+ "last_word": "heroine.",
+ "last_word_voice_rms_db": -17.8,
+ "last_word_bed_rms_db": -37.4,
+ "last_word_sfx_rms_db": -240.0,
+ "last_word_margin_db": 19.2,
+ "after_last_word_bed_rms_db": -39.2,
+ "sync_max_frame_error": 0.0,
+ "events_n": 32,
+ "events_synced_to_picture": 11,
+ "markers_synced_to_picture": 5,
+ "picture_files_newer_than_events_json": "n/a (no events.json: picture_sync.mjs could not read the scene code)",
+ "bed_bands_pct": {
+  "hook": {
+   "sub/low": 14.32,
+   "low-mid": 8.3,
+   "mid": 71.05,
+   "presence": 5.86,
+   "air": 0.42
+  },
+  "walk": {
+   "sub/low": 6.54,
+   "low-mid": 48.28,
+   "mid": 43.66,
+   "presence": 1.5,
+   "air": 0.01
+  },
+  "claps": {
+   "sub/low": 23.97,
+   "low-mid": 52.04,
+   "mid": 20.63,
+   "presence": 3.27,
+   "air": 0.08
+  },
+  "dancers": {
+   "sub/low": 30.4,
+   "low-mid": 46.62,
+   "mid": 21.63,
+   "presence": 1.32,
+   "air": 0.02
+  },
+  "cook": {
+   "sub/low": 15.16,
+   "low-mid": 30.77,
+   "mid": 50.63,
+   "presence": 3.35,
+   "air": 0.08
+  },
+  "moust": {
+   "sub/low": 18.77,
+   "low-mid": 16.63,
+   "mid": 61.96,
+   "presence": 2.64,
+   "air": 0.0
+  },
+  "father": {
+   "sub/low": 49.46,
+   "low-mid": 35.22,
+   "mid": 14.22,
+   "presence": 1.07,
+   "air": 0.0
+  },
+  "cups": {
+   "sub/low": 9.66,
+   "low-mid": 72.15,
+   "mid": 16.64,
+   "presence": 1.45,
+   "air": 0.1
+  },
+  "roll": {
+   "sub/low": 12.96,
+   "low-mid": 34.95,
+   "mid": 46.62,
+   "presence": 5.33,
+   "air": 0.12
+  },
+  "hall": {
+   "sub/low": 24.38,
+   "low-mid": 47.51,
+   "mid": 25.84,
+   "presence": 2.23,
+   "air": 0.04
+  },
+  "cough": {
+   "sub/low": 93.52,
+   "low-mid": 4.69,
+   "mid": 0.54,
+   "presence": 0.83,
+   "air": 0.39
+  },
+  "strip": {
+   "sub/low": 12.02,
+   "low-mid": 15.39,
+   "mid": 71.0,
+   "presence": 1.51,
+   "air": 0.08
+  },
+  "silent": {
+   "sub/low": 3.93,
+   "low-mid": 34.96,
+   "mid": 55.29,
+   "presence": 5.81,
+   "air": 0.01
+  },
+  "stage": {
+   "sub/low": 9.73,
+   "low-mid": 34.99,
+   "mid": 48.84,
+   "presence": 6.38,
+   "air": 0.05
+  },
+  "school": {
+   "sub/low": 3.06,
+   "low-mid": 14.47,
+   "mid": 76.73,
+   "presence": 5.0,
+   "air": 0.7
+  },
+  "finale": {
+   "sub/low": 7.76,
+   "low-mid": 23.77,
+   "mid": 64.66,
+   "presence": 3.79,
+   "air": 0.01
+  }
+ },
+ "FAILS": "none",
+ "PASS": true
+}

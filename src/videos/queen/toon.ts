@@ -563,7 +563,9 @@ const NULLG: CanvasRenderingContext2D = (() => {
 type ArmL = { pts: [P2, P2, P2]; layer: "back" | "front" | "over"; held?: Held | null; side: number; hand?: "dot" | "join" | "cup" | "none" | "palm" | "face" | "two"
   // MOTION (Birbal): pinch (two fingers along the forearm: a twig between them), index (one finger out along `fa`), fist,
   // tap (a resting hand whose fingers drum: hopt.k = the cycle), cup1 (one cupped palm), cover (a hand over the mouth)
-  | "pinch" | "index" | "fist" | "tap" | "cup1" | "cover"; hopt?: HeldOpt; heldAt?: P2; cord?: P2;
+  | "pinch" | "index" | "fist" | "tap" | "cup1" | "cover"
+  // CAST-2 (TEA-FIX): frameL = a director's L (index along fa, thumb along ta, canvas degrees; hopt.k 0..1 = curled..open)
+  | "frameL"; hopt?: HeldOpt; heldAt?: P2; cord?: P2; ta?: number;
   /** MOTION (Birbal): the finger's angle for hand "index" (canvas degrees in the upper-body frame; default: along the
    *  forearm); hrot = a turn of the held prop about its held point (degrees: a casket being tipped) */
   fa?: number; hrot?: number };
@@ -600,6 +602,8 @@ const poseAttitude = (pose: Pose, k: number, main: number, alt = false, amp = 1,
 };
 /** MOTION (Birbal): one fanning stroke over a cycle x 0..1: -1 (cocked) -> +1 (a quick flap down, x 0..0.32) -> back up */
 const fanStroke = (x: number) => (x < 0.32 ? -Math.cos((Math.PI * x) / 0.32) : Math.cos((Math.PI * (x - 0.32)) / 0.68));
+/** MOTION (the Queen): a cough's jerk over one cycle x 0..1: a sharp hack at 0..0.12, a smaller one at 0.3..0.4, rest */
+const qJerk = (x: number) => (x < 0.12 ? Math.sin((Math.PI * x) / 0.12) : x > 0.3 && x < 0.4 ? 0.6 * Math.sin((Math.PI * (x - 0.3)) / 0.1) : 0);
 /** MOTION (Birbal): the head turn a Birbal pose brings (0 for every older pose): the head goes with the hand */
 const poseTurnB = (pose: Pose, k: number, main: number, e: (v: number) => number, x: number, amp: number): number => {
   switch (pose) {
@@ -648,6 +652,16 @@ const poseAtt = (pose: Pose, k: number, main: number, alt: boolean, e: (v: numbe
     case "heart": return { crouch: 0, lean: 0, nod: 0.05 };
     case "grip": return { crouch: 0.1, lean: 0, nod: 0.12 };
     case "scribble": return { crouch: 0.06, lean: main * 1.8 * ((x < 0.82 ? x / 0.82 : 1 - e((x - 0.82) / 0.18)) - 0.5), nod: 0.3 };
+    // MOTION (the Queen)
+    case "fingerframe": return { crouch: 0, lean: -main * 1.2 * e(k), nod: 0.06 * e(k) };
+    case "crank": return { crouch: 0.04, lean: main * (1.2 + 0.8 * Math.sin(x * Math.PI * 2)), nod: 0.08 };
+    case "swipe": return { crouch: 0.08, lean: main * (3 + 2 * e(x / 0.55)), nod: 0.18 };
+    case "appeal": return { crouch: 0.03 * e(k), lean: 0, nod: -0.16 * e(k), shrug: 0.3 * e(k) };
+    case "cover": return { crouch: 0.05 * e(k), lean: 0, nod: 0.12 * e(k), shrug: 0.4 * e(k) };
+    case "armsCrossed": return { crouch: 0, lean: 0, nod: -0.06, shrug: 0.12 };
+    case "twirl": return { crouch: 0, lean: -main * 1.5, nod: -0.08 };
+    case "cough": { const j = qJerk(x); return { crouch: 0.04 + 0.1 * j, lean: main * 1.5 * j, nod: 0.12 + 0.2 * j, shrug: 0.15 + 0.5 * j }; }
+    case "splutter": { const j = qJerk(x); return { crouch: 0.3 + 0.12 * j, lean: main * (3 + 2 * j), nod: 0.42 + 0.12 * j, shrug: 0.3 + 0.4 * j }; }
     default: return { crouch: 0, lean: 0, nod: 0 };
   }
 };
@@ -761,7 +775,7 @@ const layoutFront = (o: Outfit, opts: FrontOpts): FrontLayout => {
   const A = tilt + sway + (pose === "stride" ? -9 * main : 0) + (squat ? 0 : 0) + att.lean;
   const fl = o.top === "kurta" || o.top === "kameez";
   const tBot = fl && !seated && !kneel && !squat && !ride ? Math.min(sole - 0.5 * HH * (Bd.legs / 1.4), torsoBot + 0.5 * HH) : torsoBot;
-  const T: Blob = { a: ((Bd.tw / 2) * W) / 1.06 * (fl ? 1.02 : 1), b: 0.5 * (tBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: fl ? 3.4 : 2.6,
+  const T: Blob = { a: ((Bd.tw / 2) * W) / 1.06 * (fl ? 1.02 : 1) * (txB(o).wide ?? 1), b: 0.5 * (tBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: fl ? 3.4 : 2.6,
     egg: o.build === "stout" || o.build === "big" ? 0.17 : fl ? 0.08 : 0.12, asym: 0.04 * (facing || clamp(tn, -1, 1)), rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = 300 + 3 * u * (facing || clamp(tn, -1, 1) * 0.6), tp = blobPts(tcx, tBot - T.b, T);
   // the bell silhouette of a saree / robe / dress
@@ -1184,7 +1198,9 @@ const layoutFront = (o: Outfit, opts: FrontOpts): FrontLayout => {
     case "namaste": for (const s of [-1, 1]) arms.push({ pts: [sh(s), [tcx + s * (T.a + 6 * u), chin + 0.56 * HH], [tcx + s * 2.5 * u, chin + 0.36 * HH]], layer: "front", side: s, hand: s < 0 ? "join" : "none" }); break;
     case "point": {
       const S = sh(main);
-      one(main, { pts: [S, [tcx + main * (T.a + 30 * u), S[1] + 0.08 * HH], [tcx + main * (T.a + 62 * u), S[1] + 0.0 * HH]], layer: "back", side: main, held: hold });
+      // CAST-2: hold "stickPoint" = the father's stick levelled out past the finger (it needs the side)
+      one(main, { pts: [S, [tcx + main * (T.a + 30 * u), S[1] + 0.08 * HH], [tcx + main * (T.a + 62 * u), S[1] + 0.0 * HH]], layer: "back", side: main, held: hold,
+        ...(hold === "stickPoint" ? { hopt: { side: main } } : {}) });
       arms.push(hangArm(other, hold2));
       break;
     }
@@ -1265,7 +1281,114 @@ const layoutFront = (o: Outfit, opts: FrontOpts): FrontLayout => {
       arms.push({ pts: [sh(other), [tcx + other * (T.a + 28 * u), chin + 0.3 * HH], [tcx + other * (T.a + 50 * u), chin + 0.45 * HH]], layer: "back", side: other, held: o.arms4 ? (o.lowerHands?.[other < 0 ? 0 : 1] ?? null) : hold2, hopt: { side: other } });
       break;
     }
+    // ---------------- MOTION poses (the Queen; qcast.ts header lists each with its k) ----------------
+    case "fingerframe": {
+      // a director's frame: k 0 = hands at the chest .. 1 = the frame up before the face. Each hand holds prop "fingerL"
+      // (thumb and finger in an L); the main hand is the top corner, the other the bottom corner
+      const e = sm(clamp(k, 0, 1));
+      if (opts.rear) {
+        // CAST-2 REAR (TEA-FIX): seen from BEHIND the frame is held up BESIDE the head on the main side (the camera looks
+        // over his shoulder, past his ear, through it). k 0 = the hands in the lap .. 1 = up. The main arm reaches out to
+        // the far bottom corner; the other arm crosses in front of him (hidden by his back and head) and its hand peeks
+        // out by the ear at the near top corner. Both hands are big ink L's (hand "frameL"). Arms only: no face change.
+        const m = main, near: P2 = [300 + m * 0.62 * W, hc - 0.5 * W], far: P2 = [300 + m * 1.47 * W, hc + 0.5 * W];
+        for (const s of [-1, 1]) {
+          const top = s !== m, Hd = top ? near : far, S = sh(s), R0: P2 = [tcx + s * 0.18 * W, chin + 0.78 * HH];
+          const Hk = lp(R0, Hd, e), d = Math.hypot(Hk[0] - S[0], Hk[1] - S[1]), L2 = Math.max(l1 + l2, d * 1.06) / 2;
+          arms.push({ pts: [S, ik2(S, Hk, L2, L2, top ? -s : s), Hk], layer: "front", side: s, hand: "frameL", hopt: { k: e },
+            fa: top ? (m > 0 ? 0 : 180) : m > 0 ? 180 : 0, ta: top ? 90 : 270 });
+        }
+        break;
+      }
+      for (const s of [-1, 1]) {
+        const top = s === main, F = headPt([300 + 7 * u * facing + s * 24 * u, hc + (top ? -0.3 : 0.42) * H.b]), C0: P2 = [tcx + s * 0.16 * W, chin + 0.5 * HH];
+        arms.push(armTo(s, lp(C0, F, e), { layer: "over", held: "fingerL", hopt: { side: s, ang: top ? 0 : 180, k: e } }));
+      }
+      break;
+    }
+    case "crank": {
+      // turning a camera crank on the main side: the fist circles the hub (radius 9u) once per k (about 2 turns / s)
+      const hub: P2 = [tcx + main * (T.a + 36 * u), chin + 0.36 * HH], a = kk * two;
+      arms.push(armTo(main, [hub[0] + main * 9 * u * Math.cos(a), hub[1] + 9 * u * Math.sin(a)], { layer: "front", hand: "fist", held: hold, hopt: { side: main, k: kk } }));
+      arms.push(hangArm(other, hold2));
+      break;
+    }
+    case "swipe": {
+      // one razor stroke per k cycle (hold, default "razor"): x 0..0.55 the blade draws down and out along a cheek beside
+      // him (a seated customer's face at about his shoulder height), then lifts back; hold2 (the lather bowl) at the chest
+      const st = sm(clamp(kk / 0.55, 0, 1)), back = kk > 0.55 ? sm((kk - 0.55) / 0.45) : 0, t = st - back;
+      const A: P2 = [tcx + main * (T.a + 30 * u), chin + 0.02 * HH], B: P2 = [tcx + main * (T.a + 44 * u), chin + 0.22 * HH], Hd = lp(A, B, t);
+      arms.push(armTo(main, [Hd[0], Hd[1] - 5 * u * Math.sin(Math.PI * back)], { layer: "back", held: hold ?? "razor", hopt: { side: main, ang: 24 + 18 * t, k: t } }));
+      arms.push(armTo(other, [tcx - main * 0.04 * W, chin + 0.56 * HH], { held: hold2, hopt: { side: other } }));
+      break;
+    }
+    case "appeal": {
+      // eyes up (pair it with Act look up), both hands out and low, palms up, lifting a little as k goes 0 -> 1
+      const e = sm(clamp(k, 0, 1));
+      for (const s of [-1, 1]) arms.push({ pts: [sh(s), [tcx + s * (T.a + 10 * u), chin + 0.62 * HH], [tcx + s * (T.a + 40 * u), chin + (0.62 - 0.12 * e) * HH]], layer: "back", side: s, hand: "palm", hopt: { side: s, ang: s > 0 ? -12 : 192 } });
+      break;
+    }
+    case "cover": {
+      // both hands clapped over the moustache, k 0 = hands low .. 1 = over the lip (the eyes stay clear above them)
+      const e = sm(clamp(k, 0, 1));
+      for (const s of [main, other]) {
+        const F = headPt([300 + 7 * u * facing + s * 6 * u, hc + (s === main ? 0.3 : 0.38) * H.b]), C0: P2 = [tcx + s * (T.a + 6 * u), chin + 0.55 * HH];
+        arms.push(armTo(s, lp(C0, F, e), { layer: "over", hand: e > 0.5 ? (s === main ? "cover" : "fist") : "dot" }));
+      }
+      break;
+    }
+    case "twirl": {
+      // one hand twirls a moustache tip (the tip found from the moustache ladder size), k = the twirl cycle
+      const sz = (o as { tx?: { b?: { stache?: string } } }).tx?.b?.stache ?? "";
+      const tx0 = ({ small: 12, full: 20, handlebar: 33, huge: 31 } as Record<string, number>)[sz] ?? 15, ty0 = ({ handlebar: 1, huge: 7 } as Record<string, number>)[sz] ?? 14;
+      const a = kk * two, Tp = headPt([300 + 7 * u * facing + main * (tx0 + 2 * Math.cos(a)) * u, hc + (ty0 + 2 * Math.sin(a)) * u]);
+      arms.push(armTo(main, Tp, { layer: "over", hand: "pinch", fa: main > 0 ? -60 : -120 }));
+      arms.push(hipHand(other));
+      break;
+    }
+    case "cough": case "splutter": {
+      // cough = a fist to the mouth, the shoulders jerking with each hack (k = the cycle: one hard hack, one small);
+      // splutter = doubled over, the hand at the mouth, the other on the knee
+      const j = qJerk(kk), Mo = headPt([300 + 7 * u * facing + main * 3 * u, hc + 0.46 * H.b]);
+      arms.push(armTo(main, [Mo[0], Mo[1] + 2 * u * j], { layer: "over", hand: pose === "cough" ? "fist" : "cover" }));
+      arms.push(pose === "cough" ? armTo(other, [tcx + main * 0.04 * W, chin + 0.42 * HH], { hand: "palm", hopt: { side: other, ang: 90 } }) : armTo(other, [tcx + other * 0.34 * W, hipY + 0.06 * HH]));
+      break;
+    }
+    // ---------------- CAST-2 (Queen r3) ----------------
+    case "carry": {
+      // the prop (hold: "cushion") carried flat in front at the waist in both hands, k = a small walking bob. The
+      // cushion is wider than the body, so from BEHIND (opts.rear) its ends, tassels and both hands still show
+      const at: P2 = [tcx, chin + 0.6 * HH + 1.5 * u * Math.sin(two * kk)], half = T.a + 9 * u;
+      arms.push(armTo(-1, [at[0] - half, at[1] + 2 * u], { held: hold, heldAt: at, hopt: { side: main, k: 0, len: (T.a + 14 * u) / u } }));
+      arms.push(armTo(1, [at[0] + half, at[1] + 2 * u]));
+      break;
+    }
+    case "hideBack": {
+      // both hands behind the back, the prop (hold) in them: in front only the elbows show; from behind (opts.rear)
+      // the hands and the prop come over the back
+      const at: P2 = [tcx, torsoBot - 0.1 * HH];
+      arms.push(armTo(-1, [tcx - 0.3 * T.a, at[1] + 2 * u], { layer: "back", held: hold, heldAt: at, hopt: { side: main, k: 0, len: (0.6 * T.a + 8 * u) / u } }));
+      arms.push(armTo(1, [tcx + 0.3 * T.a, at[1] + 2 * u], { layer: "back" }));
+      break;
+    }
+    case "shutter": {
+      // the window woman pulls both shutters to: k 0 = her hands out wide on the open leaves .. 1 = met in the middle
+      // (the set draws and turns the leaves on SHUTTER_T; FrontOpts.cutY hides her below the sill)
+      const e = sm(clamp(k, 0, 1));
+      for (const s of [-1, 1]) arms.push(armTo(s, lp([tcx + s * (T.a + 46 * u), chin + 0.16 * HH], [tcx + s * 6 * u, chin + 0.3 * HH], e), { hand: "fist" }));
+      break;
+    }
+    case "curtain": {
+      // one hand draws a curtain across (hold "curtain": the cloth hangs from the hand back to the main side's edge of
+      // the window), k 0 = open .. 1 = drawn across her; the other arm hangs
+      const e = sm(clamp(k, 0, 1)), Hd: P2 = [tcx + main * (T.a + 38 * u) - main * e * (2 * T.a + 60 * u), chin - 0.02 * HH];
+      const edge = 300 + main * 1.25 * W;
+      arms.push(armTo(main, Hd, { layer: "over", held: hold ?? "curtain", hopt: { side: main, k: e, len: Math.abs(edge - Hd[0]) / u }, hand: "fist" }));
+      arms.push({ pts: hang(other, 0), layer: "front", side: other });
+      break;
+    }
     // ---------------- MOTION poses ----------------
+    case "armsCrossed":
     case "fold": {
       // arms folded high across the chest: upper arms down the sides, forearms crossed, hands tucked
       for (const s of [-1, 1]) arms.push({ pts: [sh(s), [tcx + s * (T.a + 7 * u), chin + 0.58 * HH], [tcx - s * 0.55 * T.a, chin + (s < 0 ? 0.42 : 0.47) * HH]], layer: "front", side: s, hand: "none" });
@@ -1504,9 +1627,23 @@ export const handPos = (o: Outfit, opts: FrontOpts): { L: P2; R: P2; flame?: P2;
 /** where the hand of screen side `side` is (final design units), e.g. the target of a catch */
 export const handAt = (o: Outfit, opts: FrontOpts, side: -1 | 1): P2 => { const h = handPos(o, opts); return side < 0 ? h.L : h.R; };
 
+/** CAST-2: dress.ts tx.b flags read structurally (toon.ts does not import dress.ts): wide = the torso width times this
+ *  (the next cook's bulk), hairy = sleeves rolled to the elbow over dark-haired forearms */
+const txB = (o: Outfit) => (o as { tx?: { b?: { wide?: number; hairy?: boolean } } }).tx?.b ?? {};
 const drawArmStroke = (p: Pen, o: Outfit, a: ArmL, col: string, u: number) => {
   if (a.pts[2][0] === 0 && a.pts[2][1] === 0) return;
   p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, col);
+  if (txB(o).hairy && o.skin) {
+    // the rolled cuff at the elbow, the bare forearm, hair strokes bristling out of both edges
+    const [S0, E, Hd] = a.pts, at = (t: number): P2 => [E[0] + (Hd[0] - E[0]) * t, E[1] + (Hd[1] - E[1]) * t];
+    const dl = Math.hypot(Hd[0] - E[0], Hd[1] - E[1]) || 1, d: P2 = [(Hd[0] - E[0]) / dl, (Hd[1] - E[1]) / dl], n: P2 = [-d[1], d[0]];
+    p.stroke([at(0.08), at(0.97)], 5.4 * u, mix(o.skin, INK, 0.38));
+    p.stroke([at(0.02), at(0.2)], 6.6 * u, mix(o.jacket ?? col, INK, 0.25));
+    if (S0) for (let i = 0; i < 9; i++) {
+      const s = i % 2 ? 1 : -1, m = at(0.3 + i * 0.075), r = 2.2 * u;
+      p.stroke([[m[0] + n[0] * s * r, m[1] + n[1] * s * r], [m[0] + n[0] * s * (r + 2.6 * u) + d[0] * 1.6 * u, m[1] + n[1] * s * (r + 2.6 * u) + d[1] * 1.6 * u]], 0.95 * u, INK);
+    }
+  }
   armJewels(p, o, a.pts, u);
 };
 const drawHand = (p: Pen, a: ArmL, u: number, light: number, showFx: boolean, sleeve: string = INK) => {
@@ -1552,6 +1689,14 @@ const drawHand = (p: Pen, a: ArmL, u: number, light: number, showFx: boolean, sl
       break;
     }
     case "fist": p.dot(hx, hy, 7.4 * u); break;
+    case "frameL": {
+      // CAST-2 (TEA-FIX): thumb and index at a right angle, long enough to read as a frame corner across the room
+      const fa = rad(a.fa ?? 0), ta = rad(a.ta ?? 90), ln = 0.3 + 0.7 * clamp(a.hopt?.k ?? 1, 0, 1);
+      p.stroke([[hx, hy], [hx + Math.cos(fa) * 27 * ln * u, hy + Math.sin(fa) * 27 * ln * u]], 5.2 * u);
+      p.stroke([[hx, hy], [hx + Math.cos(ta) * 20 * ln * u, hy + Math.sin(ta) * 20 * ln * u]], 5.6 * u);
+      p.dot(hx, hy, 7 * u);
+      break;
+    }
     case "tap": {
       // a hand lying on a knee / a bolster, four fingers drumming one after another (hopt.k = the cycle; 0 = at rest)
       const kq = a.hopt?.k ?? 0, s = a.side || 1;
@@ -1591,7 +1736,13 @@ const drawHand = (p: Pen, a: ArmL, u: number, light: number, showFx: boolean, sl
 const puffPts = (hp: P2[], cx: number, hc: number, a: number, b: number, k: number): P2[] =>
   k < 0.01 ? hp : hp.map(([x, y]) => { const v = clamp((y - hc) / b, -1, 1), w = Math.max(0, Math.sin(Math.PI * clamp(v * 1.1 + 0.15, 0, 1))); return [cx + (x - cx) * (1 + 0.075 * k * w), y] as P2; });
 
+/** CAST-2: FrontOpts.cutY draws a half figure (a woman in a window: nothing below the sill line) */
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
+  if (opts.cutY === undefined) return bodyFront0(p, o, opts);
+  const g = p.g; g.save(); g.beginPath(); g.rect(-20000, -20000, 40000, 20000 + opts.cutY); g.clip();
+  bodyFront0(p, o, opts); g.restore();
+};
+const bodyFront0 = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { expr = "neutral", mode = "march", prop = null, light = DEF_LIGHT, facing = 0, seed = 1, showFx = false } = opts;
   const L = resolveLayout(o, opts);
   const { H, W, HH, u, sole, torsoBot, chin, hc, crown, hipY, legs, A, Ah, T, tcx, tp, skin } = L;
@@ -1601,7 +1752,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const sleeve = bare ? skin : o.lower === "saree" || o.lower === "nauvari" ? (o.blouse ?? o.jacket) : o.jacket;
   const armCol = mix(sleeve, INK, bare ? 0.42 : 0.5);
   const legW = 5.8 * u, footW = 7.5 * u;
-  const bc: BodyCtx = { p, o, W, HH, u, light, thick, ow, facing, seed, tcx, T, tp, chin, torsoBot, hipY, sole, legs, pose: L.pose, skin, seated: L.seated, kneel: L.kneel };
+  // CAST-2 REAR VIEW (opts.rear): the same layout seen from behind: front-layer arms go behind the body, back-layer arms
+  // (hands behind the back) come over it, the feet are heels, the head shows hair (no face), dress.ts draws the backs
+  const rear = !!opts.rear;
+  const bc: BodyCtx = { p, o, W, HH, u, light, thick, ow, facing, seed, tcx, T, tp, chin, torsoBot, hipY, sole, legs, pose: L.pose, skin, seated: L.seated, kneel: L.kneel, back: rear };
+  const fS = rear ? (pp: Pen, a0: P2, b0: P2, w: number, col: string) => footStroke(pp, a0, lerp2(a0, b0, 0.28), w * 1.05, col) : footStroke;
   // ---- the face this frame (expression blend + the talking mouth) ----
   const R = faceRun(L.turn ? { ...opts, turn: (opts.turn ?? 0) + L.turn } : opts);
   // ---- seat / pedestal behind ----
@@ -1611,45 +1766,45 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   if (L.legMode === "sit") {
     if (!o.lower || o.lower === "pants" || o.lower === "churidar" || o.lower === "shorts") for (const lg of legs) {
       p.stroke(spline([lg.hip, lg.knee, lg.foot], 6), legW, legCol);
-      footStroke(p, [lg.foot[0], lg.foot[1]], [lg.foot[0] + Math.sign(lg.knee[0] - 300) * 12 * u, lg.foot[1] - 4 * u], footW, footCol);
+      fS(p, [lg.foot[0], lg.foot[1]], [lg.foot[0] + Math.sign(lg.knee[0] - 300) * 12 * u, lg.foot[1] - 4 * u], footW, footCol);
     }
   } else if (L.legMode === "ride") {
     for (const lg of legs) {
       const s = Math.sign(lg.knee[0] - 300) || 1;
       p.stroke(curve(lg.hip, lg.knee, lg.foot, 10), legW, legCol);
-      footStroke(p, [lg.foot[0] - s * 2 * u, lg.foot[1]], [lg.foot[0] + s * 13 * u, lg.foot[1] + 1.5 * u], footW, footCol);
+      fS(p, [lg.foot[0] - s * 2 * u, lg.foot[1]], [lg.foot[0] + s * 13 * u, lg.foot[1] + 1.5 * u], footW, footCol);
     }
   } else if (L.legMode === "squat") {
     for (const lg of legs) {
       const s = Math.sign(lg.knee[0] - 300) || 1;
       p.stroke([lg.knee, lerp2(lg.knee, lg.foot, 0.5), lg.foot], legW, legCol);
-      footStroke(p, [lg.foot[0] - s * 3 * u, lg.foot[1]], [lg.foot[0] + s * 14 * u, lg.foot[1] + 0.5 * u], footW, footCol);
+      fS(p, [lg.foot[0] - s * 3 * u, lg.foot[1]], [lg.foot[0] + s * 14 * u, lg.foot[1] + 0.5 * u], footW, footCol);
     }
   } else if (L.legMode === "kneel") {
     for (const lg of legs) {
       const s = Math.sign(lg.knee[0] - 300);
       p.stroke(curve(lg.hip, lerp2(lg.hip, lg.knee, 0.5), lg.knee), legW, legCol);
-      footStroke(p, [lg.knee[0] + s * 2 * u, sole - 6 * u], [lg.knee[0] + s * 16 * u, sole - 4 * u], footW, footCol);
+      fS(p, [lg.knee[0] + s * 2 * u, sole - 6 * u], [lg.knee[0] + s * 16 * u, sole - 4 * u], footW, footCol);
     }
   } else if (L.legMode === "fall") {
     legs.forEach((lg, i) => {
       p.stroke(curve(lg.hip, lg.knee, lg.foot), legW, legCol);
-      footStroke(p, lg.foot, [lg.foot[0] + (i ? 14 : -14) * u, lg.foot[1] + (i ? -6 : 4) * u], footW, footCol);
+      fS(p, lg.foot, [lg.foot[0] + (i ? 14 : -14) * u, lg.foot[1] + (i ? -6 : 4) * u], footW, footCol);
     });
   } else if (L.legMode === "dress") {
     for (const lg of legs) {
       const side = Math.sign(lg.foot[0] - 300), fx = lg.foot[0], fy = lg.foot[1];
       p.stroke([[fx, sole - 0.4 * HH], [fx + side * u, fy]], legW, legCol);
-      if (L.tap && L.tap.side === side) footStroke(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + u - L.tap.lift], footW, footCol);
-      else footStroke(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + u], footW, footCol);
+      if (L.tap && L.tap.side === side) fS(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + u - L.tap.lift], footW, footCol);
+      else fS(p, [fx - side * 3 * u, fy], [fx + side * 12 * u, fy + u], footW, footCol);
     }
   } else {
     for (const lg of legs) {
       if (L.legMode === "stride" && lg.up) continue; // drawn over the dhoti below
       const side = Math.sign(lg.foot[0] - 300) || 1;
       p.stroke(curve(lg.hip, lg.knee, lg.foot), legW, legCol);
-      if (L.tap && L.tap.side === side) footStroke(p, [lg.foot[0] - side * 3 * u, lg.foot[1]], [lg.foot[0] + side * 13 * u, lg.foot[1] + 0.5 * u - L.tap.lift], footW, footCol);
-      else footStroke(p, [lg.foot[0] - side * 3 * u, lg.foot[1]], [lg.foot[0] + side * 13 * u, lg.foot[1] + 0.5 * u], footW, footCol);
+      if (L.tap && L.tap.side === side) fS(p, [lg.foot[0] - side * 3 * u, lg.foot[1]], [lg.foot[0] + side * 13 * u, lg.foot[1] + 0.5 * u - L.tap.lift], footW, footCol);
+      else fS(p, [lg.foot[0] - side * 3 * u, lg.foot[1]], [lg.foot[0] + side * 13 * u, lg.foot[1] + 0.5 * u], footW, footCol);
       if (o.anklets) { p.stroke([[lg.foot[0] - 5 * u, lg.foot[1] - 6 * u], [lg.foot[0] + 5 * u, lg.foot[1] - 6 * u]], 3 * u, INK); p.stroke([[lg.foot[0] - 4.5 * u, lg.foot[1] - 6 * u], [lg.foot[0] + 4.5 * u, lg.foot[1] - 6 * u]], 1.8 * u, GOLD); }
     }
   }
@@ -1659,7 +1814,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     if (!lg) return;
     const side = Math.sign(lg.foot[0] - 300) || 1, col = o.lowerCol ?? o.pants;
     p.stroke(curve(lg.knee, lerp2(lg.knee, lg.foot, 0.5), lg.foot), legW, legCol);
-    footStroke(p, [lg.foot[0] - side * 2 * u, lg.foot[1] + 3 * u], [lg.foot[0] + side * 7 * u, lg.foot[1] - 12 * u], footW, footCol);
+    fS(p, [lg.foot[0] - side * 2 * u, lg.foot[1] + 3 * u], [lg.foot[0] + side * 7 * u, lg.foot[1] - 12 * u], footW, footCol);
     if (o.anklets) p.band([[lg.foot[0] - 6 * u, lg.foot[1] + 9 * u], [lg.foot[0] + 6 * u, lg.foot[1] + 6 * u]], GOLD, 2.4 * u, 0.7 * u);
     const thigh = [lg.hip, lerp2(lg.hip, lg.knee, 0.3), lerp2(lg.hip, lg.knee, 0.62)] as P2[];
     p.band(thigh, col, 0.2 * W, 1.1 * u, "round");
@@ -1675,9 +1830,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const headWarp: Warp | null = tn || nd ? { cx: 300, cy: hc, rx: H.a * 1.04, ry: H.b * 1.04, s: 0.3 * tn, t: 0.16 * nd, k: 1 - 0.045 * Math.abs(nd) } : null;
   const F = R.face;
   const hp = puffPts(blobPts(300, hc, H), 300, hc, H.a, H.b, F.puff);
-  const hctx: HeadCtx = { p, o, H, hp, cx: 300, hc, W, HH, u, crown, chin, light, thick, ow, facing, profile: false, seed, skin };
+  const hctx: HeadCtx = { p, o, H, hp, cx: 300, hc, W, HH, u, crown, chin, light, thick, ow, facing, profile: false, seed, skin, back: rear };
   // long hair hangs behind everything
-  p.rot = headRot; p.warp = headWarp; hairBack(hctx); p.warp = null;
+  p.rot = headRot; p.warp = headWarp; if (!rear) hairBack(hctx); p.warp = null;
   p.rot = bodyRot;
   // things on the back: monkey tail, bow + quiver, mace on the shoulder, the pallu end
   if (o.tail) {
@@ -1719,7 +1874,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.band([s0, [s0[0] - Math.sin(rad(25)) * 0.8 * HH, s0[1] + Math.cos(rad(25)) * 0.8 * HH]], "#c9ccd2", 3 * u, 1.2 * u, "round");
   }
   // back arms (and the raised back pair of a four-armed god)
-  for (const a of L.arms) if (a.layer === "back") { drawArmStroke(p, o, a, armCol, u); drawHand(p, a, u, light, showFx, sleeve); }
+  for (const a of L.arms) if (rear ? a.layer !== "back" : a.layer === "back") { drawArmStroke(p, o, a, armCol, u); drawHand(p, a, u, light, showFx, sleeve); }
   // ---- lower garment / skirt, then the torso (or the full bell of a saree / robe / dress) ----
   if (L.bell) {
     if (o.lower === "saree" || o.lower === "robe") sareeFront(bc, L.dp!);
@@ -1793,7 +1948,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.stroke([b0, b1], 1.3 * u, "#efe6d0");
   }
   // ---- front arms + held props ----
-  for (const a of L.arms) if (a.layer === "front") { drawArmStroke(p, o, a, armCol, u); drawHand(p, a, u, light, showFx, sleeve); }
+  for (const a of L.arms) if (a.layer === (rear ? "back" : "front")) { drawArmStroke(p, o, a, armCol, u); drawHand(p, a, u, light, showFx, sleeve); }
   // bridge props (icecream, hammer, shako)
   if (prop === "icecream") { const a = L.arms.find((x) => x.side === 1)!; const [hx, hy] = a.pts[2]; p.poly([[hx - 8 * u, hy - 12 * u], [hx + 8 * u, hy - 12 * u], [hx, hy + 7 * u]], "#e0a35a", 1.8 * u); p.ell(hx, hy - 19 * u, 11 * u, 10 * u, "#f7c6d9", 2.2 * u); p.dot(hx, hy, 5.5 * u); }
   else if (Array.isArray(prop)) {
@@ -1820,6 +1975,19 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   p.pre = null;
   const headFill = skin;
   p.shadedFill(hp, headFill, mul(headFill, luma(headFill) > 0.8 ? SH_SKIN : SH_BLUE), light, H.a);
+  if (rear) {
+    // the back of the head: hair down to the nape in a soft scalloped edge, a shadow on the neck below it; the ears'
+    // rims at the sides
+    const hair = o.hair ?? "#2a1d2e", ny = hc + (o.hairK === "long" || o.hairK === "braid" || o.hairK === "bun" ? 0.84 : 0.66) * H.b;
+    const cap: P2[] = [[300 - 1.3 * H.a, hc - 1.3 * H.b], [300 + 1.3 * H.a, hc - 1.3 * H.b], [300 + 1.3 * H.a, ny - 0.1 * H.b]];
+    for (let i = 0; i <= 12; i++) { const x = 300 + 1.3 * H.a - (2.6 * H.a * i) / 12; cap.push([x, ny + 0.06 * H.b * Math.sin((i / 12) * Math.PI * 5) + 0.1 * H.b * (1 - ((x - 300) / H.a) ** 2)]); }
+    p.clip(hp, () => {
+      p.ell(300, hc + 0.95 * H.b, 0.5 * H.a, 0.3 * H.b, mul(skin, SH_SKIN), 0);
+      p.gradFill(cap, hair, mul(hair, [0.8, 0.78, 0.9]), light, 0.3);
+      for (const t of [-0.5, -0.15, 0.2, 0.55]) p.stroke(curve([300 + t * H.a, hc - 0.7 * H.b], [300 + t * 1.1 * H.a, hc - 0.1 * H.b], [300 + t * 1.05 * H.a, ny - 0.05 * H.b], 8), 1.1 * u, mix(hair, WHITE, 0.16));
+    });
+    for (const s of [-1, 1]) p.arc(300 + s * 0.98 * H.a, hc + 0.08 * H.b, 0.08 * H.a, 0.16 * H.b, s > 0 ? -70 : 110, s > 0 ? 70 : 250, 1.6 * u, mix(skin, INK, 0.45));
+  }
   p.inkRing(hp, ow, thick);
   const dirt = clamp(opts.dirt ?? 0, 0, 1);
   if (dirt > 0.02) p.clip(hp, () => {
@@ -1832,8 +2000,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   });
   if (F.puff > 0.05) for (const s of [-1, 1]) p.arc(300 + s * 0.68 * H.a, hc + 0.42 * H.b, 0.16 * H.a, 0.12 * H.b, s > 0 ? 200 : -20, s > 0 ? 290 : 70, 1.6 * u * clamp(F.puff, 0, 1));
   const fxs = 300 + 7 * u * facing;
-  if (o.face === "monkey") muzzleDraw(hctx, fxs);
-  beardDraw(hctx, fxs);
+  if (o.face === "monkey" && !rear) muzzleDraw(hctx, fxs);
+  if (!rear) beardDraw(hctx, fxs);
   let browY = 20;
   p.pre = hatPre;
   if (oh.hat && LEGACY_HATS.includes(oh.hat)) {
@@ -1843,12 +2011,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const hf = headFront(hctxH);
   p.pre = null;
   if (hf.brim) browY = hf.brow;
-  const ex = faceFront(p, hctx, R, { o, skin, stout: o.build === "stout" || o.build === "big", brow: browY, bow: L.bow });
-  faceMarks(hctx, ex, ex);
+  if (!rear) {
+    const ex = faceFront(p, hctx, R, { o, skin, stout: o.build === "stout" || o.build === "big", brow: browY, bow: L.bow });
+    faceMarks(hctx, ex, ex);
+  }
   p.warp = null;
   // ---- arms over the head (facepalm, flute, lifted lamp, coin beside the face) ----
   p.rot = bodyRot;
-  for (const a of L.arms) if (a.layer === "over") { drawArmStroke(p, o, a, armCol, u); drawHand(p, a, u, light, showFx, sleeve); }
+  if (!rear) for (const a of L.arms) if (a.layer === "over") { drawArmStroke(p, o, a, armCol, u); drawHand(p, a, u, light, showFx, sleeve); }
   p.rot = null;
   if (opts.base === "lotus") baseDraw(p, "lotus", 300, sole, W, HH, u, light, thick, ow, false);
   if (opts.base === "gaddi") baseDraw(p, "gaddi", 300, sole, W, HH, u, light, thick, ow, false);
@@ -2023,6 +2193,12 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts): SideHands => {
       kneeK = [300 + kx, sole - 6 * u];
       legs.push({ ank: [kneeK[0] - l2 * 0.97 - 8 * u, ankY], pitch: 0, near: false }, { ank: [kneeK[0] - l2 * 0.97, ankY], pitch: 0, near: true });
       lean = 8 + 20 * bow;
+    } else if (om === "sit") {
+      // CAST-2: sitting cross-legged on a bench or a takht (the front view's "sit"; the card stands on the seat): the hips
+      // at the front view's height, the knees forward (sitK below), the feet tucked under them
+      hipY = sole - 0.2 * HH;
+      legs.push({ ank: [300 + 0.2 * legLen, sole - 0.035 * HH], pitch: 0, near: false }, { ank: [300 + 0.3 * legLen, sole - 0.03 * HH], pitch: 0, near: true });
+      lean = 3;
     } else {
       legs.push({ ank: [300 - 4 * u, ankY], pitch: 0, near: false }, { ank: [300 + 4 * u, ankY], pitch: 0, near: true });
     }
@@ -2033,12 +2209,15 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts): SideHands => {
   const bow = LS.bow, kneeK = LS.kneeK;
   // MOTION (Birbal): a mode change blends the legs, the hips and the lean (a walk that STOPS DEAD in 4 frames, a stoop
   // that straightens), for the modes whose knees are solved: march / walk / stand / stoop / push
-  const solved = (m: SideOpts["mode"]) => m === "march" || m === "walk" || m === "stand" || m === "stoop" || m === "push";
+  const solved = (m: SideOpts["mode"]) => m === "march" || m === "walk" || m === "stand" || m === "stoop" || m === "push" || m === "sit";
+  // CAST-2: how far the knees are folded into the cross-legged sit (1 = mode "sit"; blends with a stand -> sit change)
+  let sitW = opts.mode === "sit" ? 1 : 0;
   if (opts.from && opts.mix !== undefined && opts.mix < 1 && opts.from.mode !== undefined && opts.from.mode !== opts.mode && solved(opts.mode) && solved(opts.from.mode)) {
     const L0 = legSet(opts.from.mode, opts.from.k, opts.from.arm, opts.from.pose), tb = easeBack(opts.mix, 1.1);
     if (L0.legs.length === legs.length) {
       legs = legs.map((L, i) => ({ ank: lp(L0.legs[i].ank, L.ank, tb), pitch: lr(L0.legs[i].pitch, L.pitch, tb), near: L.near }));
       hipY = lr(L0.hipY, hipY, tb); lean = lr(L0.lean, lean, tb); nearFwd = lr(L0.nearFwd, nearFwd, tb);
+      if (opts.mode === "sit") sitW = clamp(tb, 0, 1); else if (opts.from.mode === "sit") sitW = clamp(1 - tb, 0, 1);
     }
   }
   const torsoBot = hipY + 0.12 * HH, chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hip: P2 = [300, hipY];
@@ -2049,19 +2228,25 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts): SideHands => {
     if (mode === "swing") knee = [300 + l1 * 0.98 + (L.near ? 0 : -6 * u), hipY + 6 * u];
     else if (kneel) knee = [kneeK[0] + (L.near ? 0 : -8 * u), kneeK[1]];
     else if (ride) knee = [300 + 0.46 * HH, hipY + 0.1 * HH];
-    else knee = ik(hip, L.ank, l1, l2);
+    else {
+      knee = ik(hip, L.ank, l1, l2);
+      if (sitW > 0) knee = lp(knee, [300 + 0.92 * l1 + (L.near ? 0 : -6 * u), sole - 0.09 * HH - (L.near ? 0 : 3 * u)], sitW);
+    }
     knees.push(knee);
     const hp0: P2 = [300 + (L.near ? 0 : -5 * u), hipY], col = L.near ? nearCol : farCol;
     if (!bell) p.stroke([hp0, knee, L.ank], 5.8 * u, col);
     else p.stroke([[L.ank[0], Math.min(L.ank[1], sole - 0.3 * HH)], L.ank], 5.8 * u, col);
     const c = Math.cos(L.pitch), s = Math.sin(L.pitch), fc = L.near ? footCol : footCol === INK ? INK : shade(footCol, 0.82);
-    if (kneel) footStroke(p, [L.ank[0] + 2 * u, L.ank[1]], [L.ank[0] - 14 * u, L.ank[1] + 0.5 * u], 7.5 * u, fc);
+    if (sitW > 0.5) footStroke(p, [L.ank[0] - 2 * u, L.ank[1]], [L.ank[0] + 9 * u, L.ank[1] + 1.5 * u], 7.5 * u, fc);
+    else if (kneel) footStroke(p, [L.ank[0] + 2 * u, L.ank[1]], [L.ank[0] - 14 * u, L.ank[1] + 0.5 * u], 7.5 * u, fc);
     else footStroke(p, [L.ank[0] - 3 * u * c, L.ank[1] - 3 * u * s], [L.ank[0] + 13 * u * c, L.ank[1] + 13 * u * s + 0.5 * u], 7.5 * u, fc);
   }
   const garment = o.lowerCol ?? (o.top === "angarkha" || o.top === "kediyu" ? o.jacket : o.pants);
-  if (kneel) {
-    // the robe / dhoti over the folded legs: a lap from the waist along the thighs to the knee
+  if (kneel || (sitW > 0.5 && !bell && !!o.lower && o.lower !== "pants" && o.lower !== "churidar")) {
+    // the robe / dhoti over the folded legs: a lap from the waist along the thighs to the knee (CAST-2: also the
+    // cross-legged sit, its knee the near one)
     const col = o.lower === "robe" ? (o.lowerCol ?? o.jacket) : o.top === "angarkha" || o.dress ? o.jacket : garment;
+    const kneeK: P2 = kneel ? LS.kneeK : [knees[knees.length - 1][0] + 0.04 * W, knees[knees.length - 1][1] + 2 * u];
     const lap = spline([[300 - 0.32 * W, hipY - 0.2 * HH], [300 + 0.22 * W, hipY - 0.22 * HH], [kneeK[0] + 0.1 * W, kneeK[1] - 0.16 * HH], [kneeK[0] + 0.08 * W, sole], [300 - 0.4 * W, sole], [300 - 0.42 * W, hipY + 0.12 * HH]], 5, true);
     p.gradFill(lap, col, shadowOf(col), light, 0.2);
     const edge = o.trim ?? o.border;
@@ -2093,11 +2278,17 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts): SideHands => {
     p.clip(sp, () => { if (o.border) p.stroke([[minX - 0.2 * W, hy - 0.01 * HH], [maxX + 0.2 * W, hy - 0.01 * HH]], 0.06 * HH, o.border); p.stroke(curve([300, torsoBot - 0.1 * HH], [300 + 0.05 * W, (torsoBot + hy) / 2], [300 - 0.02 * W, hy], 8), 1.3 * u, mul(col, [0.72, 0.72, 0.8])); });
     p.inkRing(sp, ow * 0.9, thick, 0.4);
   }
+  // CAST-2: the cough jerks the shoulders forward; the splutter doubles him over
+  if (opts.arm === "cough" || opts.arm === "splutter") {
+    const j = qJerk((((opts.k ?? 0) % 1) + 1) % 1);
+    lean += (opts.arm === "splutter" ? 12 : 2) + 4 * j;
+  }
   // ---- upper body leans about the hip ----
   p.rot = lean ? [rad(lean), 300, hipY] : null;
   const fl = (o.top === "kurta" || o.top === "kameez") && !kneel;
-  const tBot = fl ? torsoBot + 0.42 * HH : torsoBot;
-  const T: Blob = { a: (o.build === "stout" || o.build === "big" ? 0.36 : 0.31) * W, b: 0.5 * (tBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: fl ? 3.2 : 2.5, egg: fl ? 0.22 : 0.1, asym: 0.06,
+  // CAST-2: a seated kurta stops at the seat (it would hang through the bench)
+  const tBot = fl ? Math.min(torsoBot + 0.42 * HH, Math.max(torsoBot + 0.1 * HH, sole - 0.04 * HH)) : torsoBot;
+  const T: Blob = { a: (o.build === "stout" || o.build === "big" ? 0.36 : 0.31) * W * (txB(o).wide ?? 1), b: 0.5 * (tBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: fl ? 3.2 : 2.5, egg: fl ? 0.22 : 0.1, asym: 0.06,
     rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = 300 + 2 * u, tcy = tBot - T.b, tp = blobPts(tcx, tcy, T);
   const bare = o.top === "bare";
@@ -2189,6 +2380,26 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts): SideHands => {
     const e = sm(clamp(kk, 0, 1)), Hd: P2 = [S[0] + lr(0.3, 0.66, e) * HH, S[1] + lr(0.34, 0.3, e) * HH];
     near = armS(Hd); far = armS([Hd[0] + 0.06 * HH, Hd[1] - 0.02 * HH]);
     nearHeld = holdK ?? null; nearRot = 28 * e;
+  }
+  // ---------------- CAST-2 (The Queen Had a Moustache) ----------------
+  else if (armK === "carry") {
+    // both hands hold a flat thing (hold: "cushion" with len ~14) level in front of the chest; kk = a slow bob
+    const Hd: P2 = [S[0] + 0.34 * HH, S[1] + 0.3 * HH + 1.5 * u * Math.sin(kk * two)];
+    near = armS([Hd[0] + 5 * u, Hd[1] + 2 * u], 0); far = armS([Hd[0] - 9 * u, Hd[1] + 1 * u], 0);
+    nearHeld = holdK ?? null; nearAng = 0;
+  } else if (armK === "hideBack") {
+    // both hands behind the back, the held thing (hold) sticking out behind him, hidden from whoever is in front
+    const Hd: P2 = [tcx - T.a - 3 * u, torsoBot - 0.1 * HH];
+    near = armS(Hd, -1); far = armS([Hd[0] + 5 * u, Hd[1] - 2 * u], -1);
+    nearHeld = holdK ?? null; nearAng = 0;
+  } else if (armK === "cough" || armK === "splutter") {
+    // a fist to the mouth, the shoulders jerking (qJerk on kk: one fit per k cycle); splutter also doubles him over
+    // (the lean added above) and the far hand braces on the knee
+    const j = qJerk(((kk % 1) + 1) % 1), hx0 = 300 + 4 * u;
+    headA = (armK === "splutter" ? 8 : 4) + 6 * j;
+    const ht = (opts.headTilt ?? 0) + 11 * clamp(opts.nod ?? 0, -1.2, 1.2) + headA;
+    near = armS(rotAbout([hx0 + 0.95 * H.a, hc + 0.5 * H.b + 2 * u * j], rad(ht), [hx0, chin])); nearHand = "fist";
+    far = armK === "splutter" ? armS([S[0] + 0.32 * HH, S[1] + 0.56 * HH], 1) : hang();
   }
   else if (ride && !armK) {
     // hands forward and low on the reins

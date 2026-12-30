@@ -6,7 +6,7 @@
 // Bundles ONCE, then renders every spec to <outPrefix><name>.jpg|png (GPU via ANGLE). Temp files stay on D:.
 import fs from "node:fs";
 import path from "node:path";
-const TMP = "D:/Coding/video recording/remotion-tmp";
+const TMP = decodeURIComponent(new URL("../remotion-tmp", import.meta.url).pathname).replace(/^\/(?=[A-Za-z]:)/, "");
 fs.mkdirSync(TMP, { recursive: true }); process.env.TEMP = process.env.TMP = TMP;
 const { bundle } = await import("@remotion/bundler");
 const { renderStill, selectComposition } = await import("@remotion/renderer");

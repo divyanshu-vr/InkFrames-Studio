@@ -12,7 +12,8 @@ out_dir, name = args[0], args[1]
 opt = lambda k, d: args[args.index(k) + 1] if k in args else d
 scale, crf, maxf, conc = opt("--scale", "1"), opt("--crf", "18"), int(opt("--maxf", "360")), opt("--conc", "2")
 os.makedirs(os.path.join(out_dir, "chunks"), exist_ok=True)
-env = dict(os.environ, TEMP="D:/Coding/video recording/remotion-tmp", TMP="D:/Coding/video recording/remotion-tmp")
+TMP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "remotion-tmp").replace("\\", "/")
+env = dict(os.environ, TEMP=TMP, TMP=TMP)
 PY = os.path.join(ROOT, ".venv", "Scripts", "python.exe")
 
 subprocess.run([PY, "-I", "scripts/diwali_shots.py", os.path.join(out_dir, "shots.json")], check=True)

@@ -47,7 +47,7 @@ opt = lambda k, d: args[args.index(k) + 1] if k in args else d
 scale, crf, maxf, conc, entry = opt("--scale", "1"), opt("--crf", "18"), int(opt("--maxf", "180")), opt("--conc", "2"), opt("--entry", "src/sandboxes/queen_main/index.tsx")
 audio = opt("--audio", None) or next((p for p in ["shorts/queen/audio/mix.wav", "public/queen/voice.wav"] if os.path.exists(p)), None)
 os.makedirs(os.path.join(out_dir, "chunks"), exist_ok=True)
-TMP = "D:/Coding/video recording/remotion-tmp"
+TMP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "remotion-tmp").replace("\\", "/")
 os.makedirs(TMP, exist_ok=True)
 env = dict(os.environ, TEMP=TMP, TMP=TMP)
 
@@ -120,6 +120,8 @@ if "sandboxes" in entry.replace("\\", "/"):
     if not os.path.isdir(vdir): vdir = "src/videos/queen"  # the main-check entry (src/sandboxes/queen_main) renders main
 subprocess.run([PY, "-I", "scripts/queen_shots.py", os.path.join(out_dir, "shots.json"), "--dir", vdir], check=True)
 meta = json.load(open(os.path.join(out_dir, "shots.json")))
+# film frames an iris holds at full black (centred on each iris shot's start; 10 + 10 f, the black core +-3 f)
+IRIS_BLACK = {f for sh in meta["shots"] if sh.get("in") == "iris" for f in range(sh["a"] - 3, sh["a"] + 4)}
 total = meta["total"]
 # inputProps: --props (a JSON string or a .json file) + --preview (the shot label), handed to Remotion as a file
 props = {}
@@ -164,6 +166,8 @@ for k, (x, y) in enumerate(fixed):
             r = subprocess.run(cmd, shell=True, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         ok = r.returncode == 0 and os.path.exists(out)
         bad = blank_frames(out) if ok else []
+        # an IRIS closes to black on purpose (shots.ts XKIND "iris"): its middle frames are meant to be flat black
+        bad = [i for i in bad if (x + i) not in IRIS_BLACK]
         if bad:  # GPU-contention white / black frames: never let them into a review or final
             ok = False
             r = type(r)(r.args, 1, r.stdout + " | BLANK FRAMES in chunk (local idx): " + str(bad[:40]), r.stderr)

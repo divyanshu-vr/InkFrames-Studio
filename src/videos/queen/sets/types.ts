@@ -15,11 +15,17 @@ import type { InkOptions } from "../ink";
 export type V3 = [number, number, number];
 /** a named framing: camera position, look point, vertical fov (deg, default 40), roll (rad) */
 export type View = { pos: V3; look: V3; fov?: number; roll?: number };
-/** the three places of the film (VISUAL_PLAN §3): Birbal's courtyard (masters TALL and TALK; morning, blue hour and the
- *  "today" re-dress), the lake below the palace ridge (masters BANK and NIGHT) and the emperor's court (master COURT) */
-export type SetName = "courtyard" | "lake" | "court";
-/** the Tughlaq hall kept in sets/ as the court's STAND-IN build until SETS-COURT lands the sandstone hall */
+/** the five places of "The Queen Had a Moustache" (VISUAL_PLAN §3, BRIEF §3): the film yard at Dadar (YARD,
+ *  YARD-CLOSE), the Bombay lane (LANE), the tea shop (TEA), the cinema hall (HALL; today: the school stage), the film
+ *  strip on black (STRIP) */
+export type SetName = "yard" | "lane" | "tea" | "hall" | "strip";
+/** Birbal's builds, kept importable as BASES (yard wraps courtyard, hall wraps court); their old scene modules still
+ *  read them by these names */
+export type BaseName = "courtyard" | "lake" | "court";
+/** the Tughlaq hall kept in sets/ as an older stand-in build (sets/hall.ts; its module is named "hall" too) */
 export type StandinName = "hall";
+/** any registered module name (scenes read the film's sets; the retired Birbal modules still read the bases) */
+export type AnySet = SetName | BaseName;
 
 /** warm point glow (lamp, forge, fire) for the lamp lighting: world position, linear colour x intensity, radius (m) */
 export type GlowPoint = { p: V3; col: V3; r: number };
@@ -51,7 +57,7 @@ export interface SetInstance {
   dim?(fr: SetFrame): number;
 }
 export type SetModule = {
-  name: SetName | StandinName;
+  name: AnySet | StandinName;
   /** false: the character cards never shade the sun while this set is on screen (they still receive its shadows);
    *  default: three's VSM rule (every shadow receiver, cards included, is drawn into the sun's shadow map) */
   CARD_SHADOWS?: false;

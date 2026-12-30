@@ -19,8 +19,10 @@ import { TONE, CHAR, GLOW, MAXG, untone } from "./shade";
 import { CARD_K } from "./cardshade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, Stage, newStage, setCastLight, cardGeo, SU } from "./cast";
+import type { SilverRect } from "./cast";
 import { SHOTS, shotById, camAt, camSeg, FOREGROUND, ShotDef, Cam, FPS } from "./story";
 import { Foregrounds } from "./transit";
+import { ORBITS } from "./camkit";
 import type { LayerAs } from "./transit";
 import { stage } from "./stage";
 import { SET_MODULES, KENNEY_ALL } from "./sets/index";
@@ -78,6 +80,8 @@ const sightLines = (set: SetName, extra: View[] = []): Ray[] => {
 const STAR_N = 1400;
 export class World {
   root = new THREE.Group();
+  /** the SILVER rectangles the stage asked for this frame (Queen.tsx hands them to the SilverEffect) */
+  silver: SilverRect[] = [];
   private kit: Kit;
   private sets = new Map<SetName, SetInstance>();
   private pool = new Pool();
@@ -213,9 +217,14 @@ export class World {
    *  each set group is dressed by (SetFrame.dress); camera and sun stay this shot's */
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene, as?: LayerAs) {
     const s = shotById(id), sg = camSeg(id, f);
-    // the sun's heading is the mean heading of the whole joined run this shot belongs to (frozen: a join never relights)
+    // the sun's heading is the mean heading of the whole joined run this shot belongs to (frozen: a join never relights);
+    // a run holding an ORBIT (shot 5) takes its first lens's heading instead: the mean of a half circle is arbitrary, and
+    // the sun must stay put in the WORLD while the lens goes round (its override az is set against that first lens)
     const views: Cam[] = [];
-    if (!this.sunCache.has(sg.key * 100)) for (const sid of sg.ids) { const sh = shotById(sid); for (let k = sh.a; k < sh.b; k += 3) views.push(camAt(sid, k)); }
+    if (!this.sunCache.has(sg.key * 100)) {
+      if (ORBITS.some((o) => o.f0 < sg.b && o.f1 > sg.a)) views.push(camAt(sg.ids[0], sg.a));
+      else for (const sid of sg.ids) { const sh = shotById(sid); for (let k = sh.a; k < sh.b; k += 3) views.push(camAt(sid, k)); }
+    }
     return this.frame(s.set, as?.light ?? s.light, id, f, camAt(id, f), views, sg.key * 100, cam, scene, s, sg.sun, as ? shotById(as.stage) : undefined, as?.dress);
   }
   /** set preview (QueenPreview composition): one set, one light, one fixed view, story time t */
@@ -294,6 +303,7 @@ export class World {
     setCastLight(light, sunDir);
     set.update(fr);
     if (shot) stage(stageShot ?? shot, t, f, info, out);
+    this.silver = out.silver;
     this.coins.update({ ...fr, set: setName });
     this.horses.update(fr);
     // ---- lamp glows: the MAXG nearest to the focus, in view space ----

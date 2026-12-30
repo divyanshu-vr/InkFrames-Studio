@@ -39,16 +39,17 @@
 //    it and exits non-zero on a breach.
 //  - FOREGROUND: foreground({...}) registers a near-lens framing object that world.ts shows on its frames.
 import * as THREE from "three";
-import { SHOTS, XFADE, XKIND, JOIN, MATCHES, MATCH_PAIRS, FIRE_KEEP, REVEALS, isJoin, inKind, runOf } from "./shots";
+import { SHOTS, XFADE, XKIND, JOIN, MATCHES, MATCH_PAIRS, FIRE_KEEP, REVEALS, IRIS, isJoin, inKind, runOf } from "./shots";
 import type { ShotDef } from "./shots";
 import type { V3 } from "./sets/types";
 import type { LightName } from "./lights";
 import type { Kit } from "./build";
 import { kitClone } from "./build";
 import { SET_MODULES } from "./sets/index";
-import { rhymeOf, fireKeep, screenOf } from "./sets/masters";
+import { screenOf } from "./sets/masters";
+import { matchRows } from "./sets/qmasters";
 import type { RhymeRow } from "./sets/masters";
-import { Cam, CALM_LIMITS, camFlow, mixCam, screenMotion } from "./camkit";
+import { Cam, CALM_LIMITS, camFlow, mixCam, screenMotion, ORBITS, PANS, project } from "./camkit";
 import { glide, smooth, clamp01 } from "./timing";
 
 /** a camera jump bigger than this (px at 1080 x 1920 between two frames) is a cut, even inside a shot or across a join */
@@ -67,6 +68,9 @@ export type Layer = {
   mask?: LayerMask;
   /** STAGED TIME DISSOLVE (layersAt(f, { staged: true }) only): what this canvas draws instead of its plain shot */
   as?: LayerAs;
+  /** SILENT-FILM IRIS (XKIND "iris"): the layer shows only inside a circle at x, y (% of the frame, y from the top) of
+   *  radius r (px of the 1080 x 1920 frame) with a `soft` px edge; r 0 = nothing (the composer's black shows) */
+  iris?: { x: number; y: number; r: number; soft: number };
 };
 /** a soft disc of the incoming picture that arrives on its own curve: centre x, y in % of the frame (y from the top),
  *  r = the fully-shown radius and soft = the feather beyond it, in px of a 1080 x 1920 frame, a = its opacity 0..1 */
@@ -119,23 +123,7 @@ export const MATCH: Record<number, MatchSpec> = {};
  *  shots.ts XKIND is registered below; a scene module may re-call it at load time with its own numbers) */
 export const matchInto = (id: number, spec: MatchSpec) => { MATCH[id] = spec; return spec; };
 for (const [id, k] of Object.entries(XKIND)) if (k === "time") matchInto(Number(id), { kind: "time", curve: "smooth" }); else if (k === "match") matchInto(Number(id), { kind: "rhyme", curve: "linger" });
-/** MATCH 1 (TALL -> NIGHT, the full rhyme), in the order the plan tells it: the twig fire swells into the bonfire
- *  first, then the pot brightens into the moon (a disc the size of both: 30 % of the width), then the courtyard becomes
- *  the lake. The lamp dot needs no spot: it is the same dot on both sides and the pinned cameras keep it still. */
-if (MATCH[16]?.kind === "rhyme") matchInto(16, { kind: "rhyme", curve: "linger", base: [0.3, 1], spots: [
-  { point: "bonfire", r: 110, soft: 100, from: 0, to: 0.5 },
-  { point: "moon", r: 150, soft: 45, from: 0.15, to: 0.65 },
-] });
-/** MATCH 2 (the tile view -> TALL, a fire match): the bonfire shrinks into the twig fire first, then the courtyard
- *  arrives round it */
-if (MATCH[18.1]?.kind === "rhyme") matchInto(18.1, { kind: "rhyme", curve: "linger", base: [0.25, 1], spots: [{ point: "fire", r: 90, soft: 90, from: 0, to: 0.5 }] });
-/** THE TODAY DISSOLVE (19a -> 19b), staged: the sky and the light turn to today first (the old courtyard, its people
- *  and its pot in today's flat daylight), then the walls (sandstone to brick, concrete and scaffolding), then the props
- *  and the people (the fire becomes the chai stove, the woodpile the cement bags, Birbal the contractor, the emperor
- *  the house owner). The pot and the fire spot never move: the camera is locked through all three steps. */
-if (MATCH[19.2]?.kind === "time") matchInto(19.2, { kind: "time", curve: "smooth", steps: [
-  { groups: ["light"], share: 0.34 }, { groups: ["walls"], share: 0.3 }, { groups: ["props", "people"], share: 0.36 },
-] });
+// (The Queen: both matches are plain linger dissolves on pinned cameras; the time dissolves are plain smooth ones.)
 
 /** the dissolve window into shot index k: [a0, a1) (frames), as layersAt draws it */
 const windowOf = (k: number) => {
@@ -244,6 +232,24 @@ const stagedLayers = (A: ShotDef, B: ShotDef, steps: readonly EraStep[], u: numb
   const lo = eraState(A, B, steps, k), hi = eraState(A, B, steps, k + 1);
   return k % 2 === 0 ? [{ ...lo, alpha: 1 }, { ...hi, alpha: v }] : [{ ...hi, alpha: 1 }, { ...lo, alpha: 1 - v }];
 };
+/** THE IRIS (10 + 10 f for a 20 f window): the outgoing picture closes in a circle round IRIS[id].close to black (its
+ *  last closing frame is fully black), then the incoming one opens from IRIS[id].open. The radius eases (smooth) from
+ *  the farthest corner to 0 and back; the edge is IRIS_SOFT px. Not a hard cut: the window is a dissolve window. */
+export const IRIS_SOFT = 2.5;
+/** the iris ring: the last IRIS_RING px inside the soft edge (at most a third of the radius) darken to IRIS_RING_A */
+export const IRIS_RING = 22, IRIS_RING_A = 0.8;
+/** [where the ring starts, where the soft edge starts] for an iris of radius r px */
+const irisRing = (r: number, soft: number): [number, number] => { const r1 = Math.max(0, r - soft); return [Math.max(0, r1 - Math.min(IRIS_RING, r / 3)), r1]; };
+const irisR = (x: number, y: number) => Math.max(...[[0, 0], [1080, 0], [0, 1920], [1080, 1920]].map(([cx, cy]) => Math.hypot(cx - (x / 100) * 1080, cy - (y / 100) * 1920))) + IRIS_SOFT;
+const irisLayers = (A: ShotDef, B: ShotDef, i: number, x: number): Layer[] => {
+  const half = x / 2, spot = IRIS[B.id] ?? { close: [0.5, 0.5], open: [0.5, 0.5] };
+  if (i < half) {
+    const cx = spot.close[0] * 100, cy = spot.close[1] * 100, u = (i + 1) / half;
+    return [{ id: A.id, alpha: 1, iris: { x: cx, y: cy, r: irisR(cx, cy) * (1 - smooth(u)), soft: IRIS_SOFT } }, { id: B.id, alpha: 0 }];
+  }
+  const ox = spot.open[0] * 100, oy = spot.open[1] * 100, u = (i - half + 1) / half;
+  return [{ id: A.id, alpha: 0 }, { id: B.id, alpha: 1, iris: { x: ox, y: oy, r: irisR(ox, oy) * smooth(u), soft: IRIS_SOFT } }];
+};
 /** layers to draw at frame f: the base shot (opaque), plus the next shot fading in during a dissolve.
  *  o.staged: the composer, world.ts and the sets understand LayerAs (see the header): a time dissolve with `steps`
  *  is then drawn group by group. Without it every dissolve is a plain one (what the film does today). */
@@ -252,6 +258,7 @@ export const layersAt = (f: number, o: { staged?: boolean } = {}): Layer[] => {
     const w = windowOf(k);
     if (w && f >= w.a0 && f < w.a1) {
       const u = (f - w.a0 + 1) / (w.x + 1), m = MATCH[w.s.id], A = SHOTS[k - 1], B = w.s;
+      if (XKIND[B.id] === "iris") return irisLayers(A, B, f - w.a0, w.x);
       if (o.staged && m?.kind === "time" && m.steps?.length) return stagedLayers(A, B, m.steps, u);
       const over: Layer = { id: B.id, alpha: CURVES[m ? m.curve ?? (m.kind === "rhyme" ? "linger" : "smooth") : "linear"](u) };
       const mask = m?.kind === "rhyme" ? maskOf(B, m, u, f) : undefined;
@@ -265,6 +272,14 @@ export const layersAt = (f: number, o: { staged?: boolean } = {}): Layer[] => {
  *  and a mask (mask layers composite as a union, the CSS default): the base alpha everywhere plus each spot's disc.
  *  Sizes are px of the 1080 x 1920 composition (the canvases' CSS size at any render scale). */
 export const layerStyle = (l: Layer): { opacity: number; WebkitMaskImage?: string; maskImage?: string } => {
+  if (l.iris) {
+    const { x, y, r, soft } = l.iris;
+    if (r <= 0.01 || l.alpha <= 0) return { opacity: 0 };
+    // a clean soft edge (soft px) and, inside it, the faint dark ring of the iris blades (irisRing)
+    const [r0, r1] = irisRing(r, soft);
+    const img = `radial-gradient(circle at ${x.toFixed(2)}% ${y.toFixed(2)}%, rgba(0,0,0,1) ${r0.toFixed(1)}px, rgba(0,0,0,${IRIS_RING_A}) ${r1.toFixed(1)}px, rgba(0,0,0,0) ${r.toFixed(1)}px)`;
+    return { opacity: l.alpha, WebkitMaskImage: img, maskImage: img };
+  }
   if (!l.mask) return { opacity: l.alpha };
   const g = (a: number) => `rgba(0,0,0,${clamp01(a).toFixed(4)})`;
   const img = [
@@ -276,6 +291,10 @@ export const layerStyle = (l: Layer): { opacity: number; WebkitMaskImage?: strin
 /** the effective opacity of a layer at a point of the frame (x, y in %): what layerStyle's mask shows there (QA, stills
  *  and mock-ups) */
 export const layerAlphaAt = (l: Layer, x: number, y: number): number => {
+  if (l.iris) {
+    const { r, soft } = l.iris, d = Math.hypot(((x - l.iris.x) / 100) * 1080, ((y - l.iris.y) / 100) * 1920), [r0, r1] = irisRing(r, soft);
+    return l.alpha * (d <= r0 ? 1 : d >= r ? 0 : d <= r1 ? 1 - (1 - IRIS_RING_A) * (d - r0) / Math.max(1e-6, r1 - r0) : IRIS_RING_A * (r - d) / Math.max(1e-6, r - r1));
+  }
   if (!l.mask) return l.alpha;
   let a = clamp01(l.mask.base);
   for (const s of l.mask.spots) {
@@ -310,7 +329,7 @@ export const auditCuts = (cams: Record<number, readonly { f: number; cut?: boole
   }
   const cuts = [...why.keys()].sort((a, b) => a - b);
   const list = cuts.map((f) => `${f} (${why.get(f)})`).join(", ");
-  if (cuts.length > CALM_LIMITS.cuts) throw new Error(`transit.ts: OVER THE CUT BUDGET: ${cuts.length} hard cuts, the limit is ${CALM_LIMITS.cuts} (3 planned): ${list}`);
+  if (cuts.length > CALM_LIMITS.cuts) throw new Error(`transit.ts: OVER THE CUT BUDGET: ${cuts.length} hard cuts, the limit is ${CALM_LIMITS.cuts} (2 planned: into the lane and into the strip): ${list}`);
   if (MATCHES.length > CALM_LIMITS.matches) throw new Error(`transit.ts: ${MATCHES.length} match dissolves (into shots ${MATCHES.join(", ")}), the limit is ${CALM_LIMITS.matches}`);
   audited = cuts;
   return cuts;
@@ -324,44 +343,39 @@ export const PIN_STILL = 0.05;
 export type MatchRow = { into: string; from: string; f: number; rows: RhymeRow[]; worst: number;
   /** pinned dissolves: how far (% of the frame) the paired points have moved since the window's first frame */
   moved?: number };
-/** the two rhyme matches, frame by frame through each dissolve: the three pairs projected through the courtyard
- *  shot's camera and the lake shot's camera (whichever side each is on) */
+/** the two matches, frame by frame through each dissolve: the pairs of its MATCH_PAIRS kind (sets/qmasters.ts: "cook"
+ *  = the cook's face vs the queen's, "screen" = the camera's rectangle vs the hall's cloth screen) projected through
+ *  the outgoing and the incoming shot's cameras */
 export const matchStudy = (camAt: CamAt): MatchRow[] => {
   const out: MatchRow[] = [];
   for (const id of MATCHES) {
     const k = idxOf(id), w = windowOf(k);
     if (k <= 0 || !w) continue;
-    const A = SHOTS[k - 1], B = SHOTS[k], cy = A.set === "courtyard" ? A : B, lk = A.set === "lake" ? A : B;
-    if (cy.set !== "courtyard" || lk.set !== "lake") { out.push({ into: B.label, from: A.label, f: B.a, rows: [], worst: Infinity }); continue; }
+    const A = SHOTS[k - 1], B = SHOTS[k], kind = MATCH_PAIRS[id];
+    if (!kind) { out.push({ into: B.label, from: A.label, f: B.a, rows: [], worst: Infinity }); continue; }
     let first: RhymeRow[] | null = null;
     for (let f = Math.ceil(w.a0); f < w.a1; f++) {
-      const rows = rhymeOf(SET_MODULES.courtyard, camAt(cy.id, f), SET_MODULES.lake, camAt(lk.id, f), [`shot ${cy.label}`, `shot ${lk.label}`], CALM_LIMITS.rhyme, MATCH_PAIRS[id] ?? "rhyme");
+      const rows = matchRows(kind, camAt(A.id, f), camAt(B.id, f), [`shot ${A.label}`, `shot ${B.label}`], CALM_LIMITS.rhyme);
       first ??= rows;
       out.push({ into: B.label, from: A.label, f, rows, worst: Math.max(...rows.map((r) => r.d)), moved: movedSince(first, rows) });
-    }
-  }
-  // the crossfades through which the lake's bonfire keeps its screen spot (17a -> 17b: into the tile view)
-  for (const id of FIRE_KEEP) {
-    const k = idxOf(id), w = windowOf(k);
-    if (k <= 0 || !w) continue;
-    const A = SHOTS[k - 1], B = SHOTS[k];
-    let first: RhymeRow[] | null = null;
-    for (let f = Math.ceil(w.a0); f < w.a1; f++) {
-      const r = fireKeep(SET_MODULES.lake, camAt(A.id, f), camAt(B.id, f), [`shot ${A.label}`, `shot ${B.label}`], CALM_LIMITS.rhyme);
-      first ??= [r];
-      out.push({ into: B.label, from: A.label, f, rows: [r], worst: r.d, moved: movedSince(first, [r]) });
     }
   }
   return out;
 };
 
 // ---------------- the calm study ----------------
-export type CalmRow = { f: number; id: number; label: string; cut: boolean; diss: boolean; speed: number; zoom: number; roll: number };
+export type CalmRow = { f: number; id: number; label: string; cut: boolean; diss: boolean; speed: number; zoom: number; roll: number; orbit?: boolean };
+/** the orbit, measured on its pivot: turn (deg), peak angular speed (deg/f), the pivot's fastest screen motion (px/f), its
+ *  widest stray off the line between its end spots (% of the frame width), easeEnd (end speed / peak), and the background
+ *  speed (camFlow px/f, reported only: an orbit sweeps the set by design) */
+export type OrbitRow = { f0: number; f1: number; shots: string; turnDeg: number; peakDeg: number; pivotPx: number; wander: number; easeEnd: number; bgPeak: number; breaches: string[] };
+/** a pan's own window: p90 / peak speed (px/f) and peak zoom (%/f) */
+export type PanRow = { f0: number; f1: number; shots: string; p90: number; max: number; zoomMax: number };
 export type CalmShot = { shot: ShotDef; in: string; frames: number; moving: number; med: number; p90: number; max: number; zoomMed: number; zoomMax: number; zoomLimit: number; breaches: string[] };
 export type CalmStudy = {
   rows: CalmRow[]; shots: CalmShot[];
   film: { frames: number; movingPct: number; speedMed: number; speedP90: number; speedMax: number; zoomMed: number; zoomP90: number; zoomMax: number; rollMax: number };
-  cuts: number[]; matches: MatchRow[];
+  cuts: number[]; matches: MatchRow[]; orbits: OrbitRow[]; pans: PanRow[];
   /** every breach of CALM_LIMITS, most serious first; empty = the film passes */
   breaches: string[];
 };
@@ -380,8 +394,15 @@ export const calmStudy = (camAt: CamAt, cams: Record<number, readonly { f: numbe
   for (let f = 1; f < total; f++) {
     const base = shotAt(f);
     if (cutSet.has(f)) { rows.push({ f, id: base.id, label: base.label, cut: true, diss: false, speed: 0, zoom: 0, roll: 0 }); continue; }
-    const layers = layersAt(f);
+    const layers = layersAt(f), orb = ORBITS.some((o) => f > o.f0 && f <= o.f1);
     let speed = 0, zoom = 0, roll = 0;
+    // an orbit frame: only the exact no-roll rule here; the orbit is judged on its pivot below (its own rows)
+    if (orb) {
+      for (const l of layers) if (Math.abs(camAt(l.id, f).roll) > 1e-4) byShot.get(l.id)!.br.push(`shot ${SHOTS[idxOf(l.id)].label} frame ${f}: the orbit camera rolls (this film has no roll)`);
+      for (const l of layers) { const s = SHOTS[idxOf(l.id)], prevId = f === s.a && isJoin(s.id) ? SHOTS[idxOf(s.id) - 1].id : l.id; speed = Math.max(speed, camFlow(camAt(prevId, f - 1), camAt(l.id, f), depthK).speed); }
+      rows.push({ f, id: base.id, label: base.label, cut: false, diss: layers.length > 1, speed, zoom: 0, roll: 0, orbit: true });
+      continue;
+    }
     for (const l of layers) {
       const s = SHOTS[idxOf(l.id)];
       // the camera this layer showed one frame ago: its own, or (first frame after a JOIN) the shot it continues
@@ -405,7 +426,7 @@ export const calmStudy = (camAt: CamAt, cams: Record<number, readonly { f: numbe
     return { shot: s, in: inKind(s.id), frames: s.b - s.a, moving: +(100 * mv / Math.max(1, r.sp.length)).toFixed(1), med: +pct(r.sp, 50).toFixed(2), p90: +pct(r.sp, 90).toFixed(2), max: +Math.max(0, ...r.sp).toFixed(2),
       zoomMed: +pct(r.zm, 50).toFixed(3), zoomMax: +Math.max(0, ...r.zm).toFixed(2), zoomLimit: REVEALS.includes(s.id) ? L.zoomReveal : L.zoom, breaches: r.br };
   });
-  const nc = rows.filter((r) => !r.cut), sp = nc.map((r) => r.speed), zm = nc.map((r) => Math.abs(r.zoom));
+  const nc = rows.filter((r) => !r.cut && !r.orbit), sp = nc.map((r) => r.speed), zm = nc.map((r) => Math.abs(r.zoom));
   const film = { frames: rows.length, movingPct: +(100 * nc.filter((r) => r.speed > 0.5 || Math.abs(r.zoom) > 0.05).length / Math.max(1, nc.length)).toFixed(1),
     speedMed: +pct(sp.filter((v) => v > 0.5), 50).toFixed(2), speedP90: +pct(sp, 90).toFixed(2), speedMax: +Math.max(0, ...sp).toFixed(2),
     zoomMed: +pct(zm.filter((v) => v > 0.05), 50).toFixed(3), zoomP90: +pct(zm, 90).toFixed(2), zoomMax: +Math.max(0, ...zm).toFixed(2), rollMax: +Math.max(0, ...nc.map((r) => r.roll)).toFixed(3) };
@@ -422,17 +443,52 @@ export const calmStudy = (camAt: CamAt, cams: Record<number, readonly { f: numbe
   const matches = matchStudy(camAt);
   for (const id of [...MATCHES, ...FIRE_KEEP]) {
     const lab = SHOTS[idxOf(id)].label, mine = matches.filter((m) => m.into === lab), bad = mine.filter((m) => !(m.worst <= L.rhyme));
-    // a pinned dissolve: its points must not move at all (the lamp dot of MATCH 1 above all)
+    // a pinned dissolve: its points must not move at all
     const moved = Math.max(0, ...mine.map((m) => m.moved ?? 0));
     if (PIN[id] && moved > PIN_STILL) breaches.push(`dissolve into ${lab}: the pinned cameras move the paired points ${moved.toFixed(2)} % of the frame (limit ${PIN_STILL}: they must sit still)`);
     if (!mine.length || bad.length) {
       const b = bad.sort((x, y) => y.worst - x.worst)[0] ?? mine[0];
       const r = b?.rows.slice().sort((x, y) => y.d - x.d)[0];
       breaches.push(r ? `match ${b.from} -> ${b.into} frame ${b.f}: ${r.pair} is ${r.d.toFixed(1)} % of the frame apart (${r.a} at ${r.ax.toFixed(1)}, ${r.ay.toFixed(1)} % vs ${r.b} at ${r.bx.toFixed(1)}, ${r.by.toFixed(1)} %; limit ${L.rhyme})`
-        : `match into ${lab}: it must join the courtyard and the lake (the rhyme has nothing to compare)`);
+        : `match into ${lab}: it has no MATCH_PAIRS kind in shots.ts (nothing to compare)`);
     }
   }
-  return { rows, shots, film, cuts, matches, breaches };
+  // the orbit (shot 5 only): the pivot holds its screen spot, the turn eases in and out
+  const OL = L.orbit, orbits: OrbitRow[] = [], S5 = SHOTS[idxOf(5)];
+  if (ORBITS.length > 1) breaches.push(`${ORBITS.length} orbits (${ORBITS.map((o) => `${o.f0}-${o.f1}`).join(", ")}): the film has ONE, in shot 5`);
+  for (const o of ORBITS) {
+    const at = (f: number) => camAt(shotAt(f).id, f), px = (c: Cam) => { const p = project(c, o.pivot); return [p.x * 540, -p.y * 960]; };
+    const az = (c: Cam) => Math.atan2(c.pos[0] - o.pivot[0], c.pos[2] - o.pivot[2]);
+    const s0 = px(at(o.f0)), s1 = px(at(o.f1)), dx = s1[0] - s0[0], dy = s1[1] - s0[1], dl = Math.hypot(dx, dy);
+    const w: number[] = [], labels = new Set<string>(), br: string[] = [];
+    let prev = at(o.f0), pivotPx = 0, wander = 0, bg = 0, turn = 0;
+    for (let f = o.f0 + 1; f <= o.f1; f++) {
+      const c = at(f), a = px(prev), b = px(c);
+      labels.add(shotAt(f).label);
+      pivotPx = Math.max(pivotPx, Math.hypot(b[0] - a[0], b[1] - a[1]));
+      const off = dl < 1 ? Math.hypot(b[0] - s0[0], b[1] - s0[1]) : Math.abs((b[0] - s0[0]) * dy - (b[1] - s0[1]) * dx) / dl;
+      wander = Math.max(wander, (100 * off) / 1080);
+      let d = az(c) - az(prev); d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
+      w.push(Math.abs(d)); turn += d;
+      bg = Math.max(bg, camFlow(prev, c, depthK).speed);
+      prev = c;
+    }
+    const peak = Math.max(1e-9, ...w), n = Math.max(1, Math.round(w.length * 0.1)), mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+    const easeEnd = Math.max(mean(w.slice(0, n)), mean(w.slice(-n))) / peak, lab = `orbit ${o.f0}-${o.f1}`;
+    if (o.f1 <= S5.a || o.f0 >= S5.b) br.push(`${lab}: it is not in shot 5 (${S5.a}-${S5.b - 1}), the one shot that may orbit`);
+    if (pivotPx > OL.pivotPx) br.push(`${lab}: the pivot moves ${pivotPx.toFixed(2)} px/f on screen (limit ${OL.pivotPx}: it holds its spot)`);
+    if (wander > OL.pivotWander) br.push(`${lab}: the pivot strays ${wander.toFixed(2)} % of the frame off its line (limit ${OL.pivotWander})`);
+    if (easeEnd > OL.easeEnd) br.push(`${lab}: it starts or lands at ${(100 * easeEnd).toFixed(0)} % of its peak turn speed (limit ${100 * OL.easeEnd} %: ease in and out)`);
+    breaches.push(...br);
+    orbits.push({ f0: o.f0, f1: o.f1, shots: [...labels].join("+"), turnDeg: +((turn * 180) / Math.PI).toFixed(1), peakDeg: +((peak * 180) / Math.PI).toFixed(2),
+      pivotPx: +pivotPx.toFixed(2), wander: +wander.toFixed(2), easeEnd: +easeEnd.toFixed(3), bgPeak: +bg.toFixed(1), breaches: br });
+  }
+  // the pans: each one's own window (the per-frame limits above already apply to it)
+  const pans: PanRow[] = PANS.map((p) => {
+    const r = rows.filter((x) => x.f > p.f0 && x.f <= p.f1 && !x.cut);
+    return { f0: p.f0, f1: p.f1, shots: [...new Set(r.map((x) => x.label))].join("+"), p90: +pct(r.map((x) => x.speed), 90).toFixed(2), max: +Math.max(0, ...r.map((x) => x.speed)).toFixed(2), zoomMax: +Math.max(0, ...r.map((x) => Math.abs(x.zoom))).toFixed(2) };
+  });
+  return { rows, shots, film, cuts, matches, orbits, pans, breaches };
 };
 void JOIN;
 

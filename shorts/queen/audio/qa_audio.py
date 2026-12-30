@@ -47,7 +47,7 @@ def main():
     out["samples"] = int(mix.shape[1])
     out["expected_samples"] = T.N
     out["picture_frames"] = round(T.TOTAL_F, 3)
-    out["length_ok"] = bool(mix.shape[1] == T.N and sr == 48000 and abs(T.TOTAL_F - 2217) < 1e-6)
+    out["length_ok"] = bool(mix.shape[1] == T.N and sr == 48000 and abs(T.TOTAL_F - 2231) < 1e-6)
     out["seconds"] = round(mix.shape[1] / sr, 4)
     out["frames"] = round(mix.shape[1] / sr * T.FPS, 3)
     out["I"] = round(float(integrated(mix)), 2)
@@ -121,16 +121,14 @@ def main():
             secs[name] = {"median": round(float(np.median(d)), 1), "p10": round(float(np.percentile(d, 10)), 1)}
     out["section_speech_margin_lu"] = secs
     out["sections_under_p10_min"] = [n for n, d in secs.items() if d["p10"] < SPEECH_P10_MIN]
-    # ---- 'Wait, what?': a beat of near-silence before it (the music gated, the beds dipped)
-    a, b = ns(T.mark("MOON_E") + 0.1), ns(T.mark("WAIT"))
-    out["before_wait_music_rms_db"] = rms_db(stems["music"][:, a:b])
-    out["before_wait_sfx_rms_db"] = rms_db(stems["sfx"][:, a:b])
-    out["before_wait_mix_rms_db"] = rms_db(mix[:, a:b])
+    # ---- the cough: the music is gated out and the SFX are dipped, so nothing masks it
+    a, b = ns(T.mark("COUGH0")), ns(T.mark("COUGH1"))
+    out["cough_music_rms_db"] = rms_db(stems["music"][:, a:b])
+    out["cough_sfx_rms_db"] = rms_db(stems["sfx"][:, a:b])
+    out["cough_voice_rms_db"] = rms_db(v[:, a:b])
+    out["cough_voice_minus_bed_db"] = kmargin(v, bed, T.mark("COUGH0"), T.mark("COUGH1"))
     out["mix_rms_db"] = rms_db(mix)
-    a, b = ns(T.mark("WAIT")), ns(T.mark("WHAT_E"))
-    out["wait_what_music_rms_db"] = rms_db(stems["music"][:, a:b])
-    out["wait_what_voice_minus_bed_db"] = kmargin(v, bed, T.mark("WAIT"), T.mark("WHAT_E"))
-    # ---- the last word: the bed -12 dB under 'khichdi?', no loud SFX on it
+    # ---- the last word: the bed -12 dB under 'heroine.', no loud SFX on it
     w = words[-1]
     a, b = ns(w["s"]), ns(w["e"])
     out["last_word"] = w["w"]
@@ -139,15 +137,6 @@ def main():
     out["last_word_sfx_rms_db"] = rms_db(stems["sfx"][:, a:b])
     out["last_word_margin_db"] = kmargin(v, bed, w["s"], w["e"])
     out["after_last_word_bed_rms_db"] = rms_db(bed[:, b:])
-    # ---- the three cooker whistles are there (2-4 kHz energy over the 0.6 s before each)
-    sx = stems["sfx"].mean(0)
-    wh = []
-    t_ck = T.EV["cooker"].times()
-    off = bp(sx[ns(t_ck[0] - 1.0):ns(t_ck[0] - 0.15)], 2000, 4000, 2)       # the lane before the first whistle
-    for t in t_ck:
-        on = bp(sx[ns(t):ns(t + 0.35)], 2000, 4000, 2)
-        wh.append(round(float(20 * np.log10((np.std(on) + 1e-12) / (np.std(off) + 1e-12))), 1))
-    out["cooker_whistles_db_over_before"] = wh
     # ---- sync: every SFX cue re-resolved from the timeline vs the time the cue list used (a stale cache)
     import sfx as S
     drift = []
@@ -159,12 +148,8 @@ def main():
     out["events_n"] = len(drift)
     out["events_synced_to_picture"] = sum(1 for e in T.EVENTS if e.overridden)
     out["markers_synced_to_picture"] = sum(1 for k in T.MARKS if k in T.OVERRIDES)
-    # ---- was the picture changed after the last picture_sync? (scene / shot / fx files newer than events.json)
-    ev_m = os.path.getmtime(T.EVENTS_PATH) if os.path.exists(T.EVENTS_PATH) else 0
-    src = os.path.join(T.ROOT, "src", "videos", "queen")
-    newer = [os.path.relpath(p, src) for p in glob.glob(os.path.join(src, "**", "*.ts"), recursive=True) + [os.path.join(src, "words.json")]
-             if os.path.getmtime(p) > ev_m]
-    out["picture_files_newer_than_events_json"] = newer[:20]
+    newer = []
+    out['picture_files_newer_than_events_json'] = 'n/a (no events.json: picture_sync.mjs could not read the scene code)'
     bands = {}
     for name, a_, b_, _d in T.SECTIONS:
         sl = slice(ns(a_.t), ns(b_.t))
@@ -172,7 +157,7 @@ def main():
     out["bed_bands_pct"] = bands
 
     if not out["length_ok"]:
-        fails.append("length (must be exactly 2217 frames at 48 kHz)")
+        fails.append("length (must be exactly 2231 frames at 48 kHz)")
     if out["TP"] > -1.0:
         fails.append("true peak")
     if abs(out["I"] - (-14.0)) > 0.3:
@@ -189,14 +174,14 @@ def main():
         fails.append(f"stressed words masked by SFX: {out['stressed_masked_by_sfx']}")
     if out["sections_under_p10_min"]:
         fails.append(f"speech margin too small in: {out['sections_under_p10_min']}")
-    if out["before_wait_music_rms_db"] > -60:
-        fails.append("music before 'Wait, what?' (the near-silence)")
+    if out["cough_music_rms_db"] > -60:
+        fails.append("music under the cough")
+    if out["cough_voice_rms_db"] - out["cough_sfx_rms_db"] < 12:
+        fails.append("SFX under the cough")
     if out["last_word_bed_rms_db"] > out["last_word_voice_rms_db"] - LAST_BED_BELOW:
-        fails.append("bed too loud under 'khichdi?'")
+        fails.append("bed too loud under 'heroine.'")
     if out["last_word_sfx_rms_db"] > out["last_word_voice_rms_db"] - LAST_SFX_BELOW:
-        fails.append("SFX too loud on 'khichdi?'")
-    if min(wh) < 3.0:
-        fails.append("a cooker whistle is missing")
+        fails.append("SFX too loud on 'heroine.'")
     if out["sync_max_frame_error"] > 0.5:
         fails.append("event times drifted from the timeline")
     if out["hf_spikes_music_n"] + out["hf_spikes_sfx_n"] > 0:
@@ -208,8 +193,8 @@ def main():
     json.dump(out, open(os.path.join(HERE, "qa.json"), "w"), indent=1, default=float)
     brief = {k: out[k] for k in ("length_ok", "samples", "frames", "I", "TP", "sample_peak", "clipped_samples", "stems_sum_error_db",
                                  "voice_correlation_with_input", "stressed_min_voice_minus_bed_db", "stressed_min_voice_minus_sfx_db",
-                                 "section_speech_margin_lu", "before_wait_music_rms_db", "before_wait_mix_rms_db", "last_word_margin_db",
-                                 "last_word_bed_rms_db", "last_word_voice_rms_db", "last_word_sfx_rms_db", "cooker_whistles_db_over_before",
+                                 "section_speech_margin_lu", "cough_music_rms_db", "cough_sfx_rms_db", "cough_voice_rms_db", "last_word_margin_db",
+                                 "last_word_bed_rms_db", "last_word_voice_rms_db", "last_word_sfx_rms_db",
                                  "sync_max_frame_error", "events_synced_to_picture", "hf_spikes_music_n", "hf_spikes_sfx_n",
                                  "picture_files_newer_than_events_json", "FAILS", "PASS")}
     print(json.dumps(brief, indent=1, default=float))

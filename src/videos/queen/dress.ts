@@ -159,6 +159,8 @@ export type HeadCtx = {
   light: number; thick: number; ow: number; facing: number; profile: boolean; seed: number; skin: string;
   /** optional (MOTION): vertical shift of the face features (nod), so a beard's mouth window follows the mouth */
   fy?: number;
+  /** CAST-2: the head seen from BEHIND (FrontOpts.rear): no hair styles' faces, the hat's back */
+  back?: boolean;
 };
 
 /** the head contour above a hairline y = line(x), pushed out by k around the head centre (hair / cloth volume) */
@@ -345,13 +347,13 @@ export const headFront = (c: HeadCtx): HeadFront => {
   const { p, o, cx, hc, H, u, light, thick, ow, HH, W } = c, a = H.a, b = H.b, crown = c.crown;
   const hair = o.hair ?? "#2a1d2e";
   let brim = false, brow = 20;
-  const T = xo(o), hatOnly = o.hair === undefined;
+  const T = xo(o), hatOnly = o.hair === undefined || !!c.back;
   // ---- Tughlaq: profile beard (front-view beards are beardDraw's), the new hair (not on a flying hat: drawHat) ----
   if (c.profile && T.bd && !hatOnly) beardProfile(c, T.bd);
   if (T.hairT && !T.odhni && !hatOnly) hairTughlaq(c, T.hairT);
   if (T.r && !hatOnly) rocketsHair(c, T.r);
   // ---- hair ----
-  const hk = T.hairT ? undefined : o.hairK;
+  const hk = T.hairT || c.back ? undefined : o.hairK;
   if (hk === "part" || hk === "bun" || hk === "long" || hk === "braid") {
     // centre parting: hairline high in the middle (forehead shows), low at the temples
     const line = c.profile
@@ -1291,6 +1293,8 @@ export type BodyCtx = {
   p: Pen; o: Outfit; W: number; HH: number; u: number; light: number; thick: number; ow: number; facing: number; seed: number;
   tcx: number; T: Blob; tp: P2[]; chin: number; torsoBot: number; hipY: number; sole: number; legs: Leg[]; pose: Pose; skin: string;
   seated: boolean; kneel: boolean;
+  /** CAST-2: the body seen from BEHIND (FrontOpts.rear): coat backs, the dhoti's back tuck */
+  back?: boolean;
 };
 /** x of a leg stroke at height y */
 const legX = (L: Leg, y: number) => {
@@ -1367,6 +1371,13 @@ export const lowerFront = (c: BodyCtx) => {
       const S = s < 0 ? L0 : R0;
       p.stroke([[S.hemO[0] + s * 4 * u, S.hemO[1] + 2 * u], [S.hemI[0] - s * 4 * u, S.hemI[1] + 2 * u]], k === "nauvari" ? 0.1 * HH : 0.055 * HH, border);
       if (o.zari) p.stroke([[S.hemO[0] + s * 4 * u, S.hemO[1] - 0.06 * HH], [S.hemI[0] - s * 4 * u, S.hemI[1] - 0.06 * HH]], 1.2 * u, o.zari);
+    }
+    if (k === "dhoti" && c.back) {
+      // CAST-2 rear view: the kaccha, the dhoti's end tucked into the waist at the small of the back, a short pleat fan
+      const fb = hipY + 0.24 * HH, fan: P2[] = [[tcx - 0.06 * W, y0 + 0.02 * HH], [tcx + 0.06 * W, y0 + 0.02 * HH], [tcx + 0.1 * W, fb], [tcx, fb + 0.03 * HH], [tcx - 0.1 * W, fb]];
+      p.gradFill(fan, mix(col, WHITE, 0.1), shadowOf(col), light, 0.4);
+      for (const t of [-0.5, 0, 0.5]) p.stroke([[tcx + t * 0.05 * W, y0 + 0.05 * HH], [tcx + t * 0.1 * W, fb]], 1.2 * u, dk);
+      p.poly(fan, null, 1.2 * u);
     }
     if (k === "dhoti" && TX0.hitched) {
       // the hitched dhoti: its end pulled up between the legs and tucked at the back (kaccha folds)
@@ -3188,6 +3199,9 @@ export type BTurban = {
   tail?: boolean;
   /** size multiplier (default 1) */
   s?: number;
+  /** CAST-2: small cards (audience, townsfolk): fewer, thicker, darker wraps, a heavier rim and a clear crossed front,
+   *  so the turban reads as a turban at 40 px */
+  bold?: boolean;
 };
 /** THE EMPEROR'S PLUME (his mood, VISUAL_PLAN §1). len = length in head heights (default 0.64: at rest about 44 % of the
  *  head height stands clear above the turban; the plan's minimum is 35 %; much longer and the tip leaves the 600 x 1000
@@ -3226,6 +3240,7 @@ export type BShawl = {
   /** quilt: the stitch colour */
   stitch?: string;
 };
+export type QStache = "small" | "full" | "handlebar" | "huge";
 export type BDress = {
   turban?: BTurban; plume?: BPlume; coat?: BCoat;
   /** up to two cloths worn over the body (a cowl and a quilt together on a lake guard) */
@@ -3236,7 +3251,22 @@ export type BDress = {
   boots?: string; cuffs?: string;
   /** moustache: akbar = thick, drooping past the corners of the mouth (and NO beard); grey = grey hairs in a thin
    *  moustache 0..1 (Birbal at 52, and his modern double) */
-  stache?: "akbar"; grey?: number;
+  stache?: "akbar" | QStache; grey?: number;
+  /** the Queen's moustache SIZE ladder (opt-in, the face is untouched): small = the cook's neat proud one, full =
+   *  Phalke's, handlebar = the father's enormous upswept one, huge = the next cook's bush. stacheS scales it (1 = as
+   *  drawn). lather = a white blob of shaving lather over the moustache. */
+  stacheS?: number; lather?: boolean;
+  /** the Queen: a waistcoat (col) over the shirt (Outfit.jacket), thin shirt stripes (stripe colour) */
+  wc?: { col: string; stripe?: string };
+  /** the Queen: a loop of film round the neck, both ends down the chest (front view) */
+  film?: boolean;
+  /** CAST-2 (the next cook): wide = the torso width times this (toon.ts reads it); hairy = rolled sleeves over hairy
+   *  forearms (toon.ts) and chest hair at the open collar (front view) */
+  wide?: number; hairy?: boolean;
+  /** the Queen: a faint shadow on the jaw (a man in a stage female role) */
+  jaw?: boolean;
+  /** hat "paperCrown" (Outfit.hatCol): the tilt in degrees as it slips (+ = down to screen right) */
+  slip?: number;
   /** ONE small red dot between the brows (Birbal). Placed for a turban worn low. */
   dot?: boolean;
   /** a drip on the nose (the guard at ten paces) */
@@ -3264,16 +3294,20 @@ const bTurban = (c: HeadCtx, s: BTurban): BTurbanGeo => {
   const ox = prof ? -0.08 * W : 0.015 * W * c.facing, f = prof ? 1 : c.facing, lean = K.lean * (prof ? -1 : sd), yc = yb - 0.4 * hh;
   if (s.k === "roll") feltDome(c, c.crown + 0.02 * HH, 0.24 * HH, 0.27 * W, s.col2 ?? "#a8322e");
   const blob = blobPts(cx + ox + 0.25 * lean * A, yc, { a: A, b: Bv, nTop: K.round, nBot: 2.2, egg: K.egg, asym: prof ? -0.06 : 0.03 * f + 0.35 * lean, rot: 0.55 * lean, noise: 0.009, seed: c.seed + 50 }, 84);
+  // CAST-2: from BEHIND (c.back) the cloth sits lower over the nape, the wraps bow down, the crossings make an X
+  const bk = !prof && !!c.back, bold = !!s.bold;
   const line = prof
     ? (x: number) => yb + 0.3 * HH * clamp((cx + 0.35 * a - x) / (1.35 * a), 0, 1) ** 1.3
-    : (x: number) => yb + 4 * u * (1 - clamp(((x - cx) / (0.5 * W)) ** 2, 0, 1));
+    : bk ? (x: number) => yb + 0.07 * HH * (1 - clamp(((x - cx) / (0.55 * W)) ** 2, 0, 1)) + 0.02 * HH
+      : (x: number) => yb + 4 * u * (1 - clamp(((x - cx) / (0.5 * W)) ** 2, 0, 1));
   const body = R(c, aboveLine(blob, line, 16)), geo: BTurbanGeo = { top: yb - hh, yb, A, ox };
   if (body.length < 3) return geo;
   let top = Infinity;
   for (const q of body) top = Math.min(top, q[1]);
   geo.top = top;
   p.gradFill(body, s.col, clothShadow(s.col), light, 0.28);
-  const fold = foldOf(s.col), hi = mix(s.col, WHITE, 0.5), n = K.wraps;
+  const fold0 = foldOf(s.col), fold = bold ? mix(fold0, INK, 0.35) : fold0, hi = mix(s.col, WHITE, 0.5), n = bold ? Math.max(2, K.wraps - 1) : K.wraps;
+  const fw = bold ? 3.4 * u : 1.5 * u;
   p.clip(body, () => {
     if (s.col2 && s.k !== "roll") {
       // a band of the second cloth crossing the front on a slant
@@ -3283,15 +3317,19 @@ const bTurban = (c: HeadCtx, s: BTurban): BTurbanGeo => {
     for (let i = 0; i < n; i++) {
       const y0 = yb - ((i + 0.75) / (n + 0.55)) * (yb - top);
       const sl = (K.cross ? (i % 2 ? -1 : 1) * 0.07 : (s.k === "roll" ? 0.02 : 0.15) * (prof ? 1 : sd)) * HH * (prof ? -1.4 : 1), bow = 0.035 * HH;
-      const L: P2 = [cx + ox - 1.2 * A, y0 + sl], M: P2 = [cx + ox + (prof ? 0.1 * W : 0.06 * W * f), y0 - bow], Rr: P2 = [cx + ox + 1.2 * A, y0 - sl];
+      const L: P2 = [cx + ox - 1.2 * A, y0 + sl], M: P2 = [cx + ox + (prof ? 0.1 * W : bk ? 0 : 0.06 * W * f), bk ? y0 + bow : y0 - bow], Rr: P2 = [cx + ox + 1.2 * A, y0 - sl];
       const cv = curve(L, M, Rr, 14);
-      p.stroke(R(c, cv), 1.5 * u, fold);
-      p.stroke(R(c, cv.map(([x, y]) => [x, y - 2.4 * u] as P2)), 0.9 * u, hi);
-      if (s.stripe) p.stroke(R(c, cv.map(([x, y]) => [x, y + 2.8 * u] as P2)), 1.3 * u, s.stripe);
+      p.stroke(R(c, cv), fw, fold);
+      p.stroke(R(c, cv.map(([x, y]) => [x, y - (bold ? 3.6 : 2.4) * u] as P2)), (bold ? 1.6 : 0.9) * u, hi);
+      if (s.stripe) p.stroke(R(c, cv.map(([x, y]) => [x, y + (bold ? 3.8 : 2.8) * u] as P2)), (bold ? 2.2 : 1.3) * u, s.stripe);
     }
-    if (!prof && K.cross) {
+    if (bk && K.cross) {
+      // the two ends cross over the nape: an X of folds
+      const h = yb - top;
+      for (const sg of [-1, 1]) p.stroke(R(c, curve([cx - sg * 0.36 * W, yb - 0.05 * h], [cx - sg * 0.04 * W, yb - 0.4 * h], [cx + sg * 0.3 * W, yb - 0.78 * h], 10)), fw + 0.4 * u, fold);
+    } else if (!prof && K.cross) {
       const vx = cx + 0.06 * W * f;
-      p.stroke(R(c, [[vx - 0.2 * W, yb - 0.3 * (yb - top)], [vx, yb + u], [vx + 0.2 * W, yb - 0.3 * (yb - top)]]), 1.3 * u, fold);
+      p.stroke(R(c, [[vx - 0.2 * W, yb - 0.3 * (yb - top)], [vx, yb + u], [vx + 0.2 * W, yb - 0.3 * (yb - top)]]), bold ? 3 * u : 1.3 * u, fold);
     }
     if (s.edge) {
       const bl: P2[] = [];
@@ -3299,8 +3337,8 @@ const bTurban = (c: HeadCtx, s: BTurban): BTurbanGeo => {
       p.stroke(R(c, bl), 0.03 * HH, s.edge);
     }
   });
-  p.inkRing(body, ow * 0.88, thick);
-  if (s.k === "loose" && !prof) {
+  p.inkRing(body, ow * (bold ? 1.25 : 0.88), thick);
+  if (s.k === "loose" && !prof && !bk) {
     // the tucked end of a plain wrap: a small roll at one temple
     const kx = cx + ox + sd * 0.84 * A, ky = yb - 0.3 * hh, k = R(c, ellPts(kx, ky, 6 * u, 5.2 * u, 0, 360, 20 * sd));
     p.gradFill(k, s.col, clothShadow(s.col), light, 0.3); p.inkRing(k, ow * 0.7, thick, 0.35);
@@ -3421,7 +3459,7 @@ const bHat = (c: HeadCtx): { brim: boolean; brow: number; top: number } | null =
   if (c.o.hat === "akTurban") {
     const s: BTurban = B0?.turban ?? { k: "flat", col: c.o.hatCol ?? "#f3efe6" }, g = bTurban(c, s);
     let top = g.top;
-    if (s.pin || B0?.plume) {
+    if ((s.pin || B0?.plume) && !c.back) {
       const bx = c.profile ? c.cx + 0.37 * c.W : c.cx + 0.05 * c.W * c.facing, by = g.yb - 0.47 * (g.yb - g.top);
       if (B0?.plume) top = Math.min(top, bPlume(c, bx, by - 4 * c.u, B0.plume));
       if (s.pin) bPin(c, bx, by, s.pin);
@@ -3430,12 +3468,29 @@ const bHat = (c: HeadCtx): { brim: boolean; brow: number; top: number } | null =
     return { brim: true, brow: 18, top };
   }
   if (c.o.hat === "hardhat") return { brim: true, brow: 18, top: hardhat(c) };
+  if (c.o.hat === "paperCrown") return { brim: false, brow: 18, top: paperCrown(c) };
   return null;
+};
+/** a child's paper crown: a zigzag band with three paper jewels, tilting as it slips (BDress.slip) */
+const paperCrown = (c: HeadCtx): number => {
+  const { p, o, cx, u, light, thick, ow, HH, W } = c, prof = c.profile, col = o.hatCol ?? "#f3c63a", slip = xb(o)?.slip ?? 0;
+  const yb = c.crown + 0.2 * HH, X = cx + (prof ? -0.04 * W : 0), w = (prof ? 0.44 : 0.5) * W, h = 0.2 * HH, n = prof ? 4 : 5;
+  const pts: P2[] = [[X - w, yb]];
+  for (let i = 0; i <= n * 2; i++) pts.push([X - w + (2 * w * i) / (n * 2), i % 2 === 0 ? yb - h : yb - 0.45 * h]);
+  pts.push([X + w, yb]);
+  const a = rad(slip), ox = slip >= 0 ? X + w : X - w;
+  const rot = (q: P2): P2 => { const dx = q[0] - ox, dy = q[1] - yb; return [ox + dx * Math.cos(a) - dy * Math.sin(a), yb + dx * Math.sin(a) + dy * Math.cos(a)]; };
+  const shape = R(c, pts.map(rot));
+  p.gradFill(shape, col, mul(col, [0.82, 0.72, 0.5]), light, 0.25);
+  p.clip(shape, () => p.stroke(R(c, ([[X - w, yb - 0.14 * h], [X + w, yb - 0.14 * h]] as P2[]).map(rot)), 1 * u, mix(col, INK, 0.3)));
+  p.inkRing(shape, ow * 0.8, thick, 0.4);
+  for (const t of [-0.5, 0, 0.5]) { const q = R(c, [rot([X + t * w, yb - 0.3 * h])])[0]; p.dot(q[0], q[1], 2.4 * u, INK); p.dot(q[0], q[1], 1.7 * u, t ? "#d8262d" : "#2f9a5a"); }
+  return Math.min(...shape.map((q) => q[1]));
 };
 /** behind the head: a turban's loose end */
 const bBehind = (c: HeadCtx) => {
   const t = xb(c.o)?.turban;
-  if (c.o.hat === "akTurban" && t?.tail) bTurbanTail(c, t);
+  if (c.o.hat === "akTurban" && t?.tail && !c.back) bTurbanTail(c, t);
 };
 /** moustaches of this film (front view; returns true when drawn). The profile's moustache stroke is toon.ts's own:
  *  bMarks adds the droop and the grey hairs to it. */
@@ -3447,6 +3502,7 @@ const bStache = (c: HeadCtx, mx: number, cy: number): boolean => {
     for (const s of [-1, 1]) taperPath(p, spline([[mx + s * 0.6 * u, cy + 11.4 * u], [mx + s * 9.5 * u, cy + 12.2 * u], [mx + s * 18 * u, cy + 14.8 * u], [mx + s * 22.2 * u, cy + 21.6 * u]], 6), 7.2 * u, 2.2 * u, col);
     return true;
   }
+  if (B0.stache) { qStache(c, mx, cy, B0.stache, B0.stacheS ?? 1); return true; }
   if (B0.grey) {
     // a neat thin moustache with grey in it: the dark shape, then a few pale hairs
     const g = mix(col, "#e9e6ee", 0.72);
@@ -3476,7 +3532,55 @@ const bMarks = (c: HeadCtx, fx: number) => {
   if (c.profile && o.moustache) {
     if (B0.stache === "akbar") taperPath(p, spline([[hx + 31 * u, hc + 12.4 * u], [hx + 26 * u, hc + 13 * u], [hx + 23 * u, hc + 16.6 * u], [hx + 22 * u, hc + 21.5 * u]], 5), 5.6 * u, 2 * u, o.moustache);
     else if (B0.grey) p.stroke([[hx + 37.5 * u, hc + 13.6 * u], [hx + 30 * u, hc + 14.9 * u]], 0.9 * u, mix(o.moustache, "#e9e6ee", 0.72));
+    else if (B0.stache) qStacheSide(c, hx, hc, B0.stache, B0.stacheS ?? 1);
   }
+  if (B0.jaw) {
+    // the faintest blue-grey shade on the jaw below the mouth (affectionate: a hint, never stubble)
+    const js = mix(o.skin ?? "#f2c9a2", "#7d8ca0", 0.13);
+    if (c.profile) p.ell(hx + 29 * u, hc + 30 * u, 10 * u, 4.6 * u, js, 0);
+    else p.ell(fx, hc + 31 * u, 13 * u, 5 * u, js, 0);
+  }
+  if (B0.lather) {
+    // shaving lather: a cloud of white bubbles over the upper lip, clear of the mouth (a cup of foam, not a beard)
+    const q: P2 = c.profile ? [hx + 36 * u, hc + 13 * u] : [fx, hc + 12.5 * u];
+    const blobs: [number, number, number][] = c.profile
+      ? [[0, 0, 6.5], [-6, 1.5, 5.5], [3.5, -2.5, 4], [-10, 0.5, 4.2]]
+      : [[0, -0.5, 6.8], [-8.5, 0.8, 6.2], [8.5, 0.8, 6.2], [-15, 2.4, 4.6], [15, 2.4, 4.6], [-4, -4.2, 4.2], [4.5, -4, 4]];
+    for (const [dx, dy, r] of blobs) p.ell(q[0] + dx * u, q[1] + dy * u, r * u, r * 0.82 * u, "#fbfbf7", 1.3 * u);
+    for (const [dx, dy, r] of blobs) p.ell(q[0] + dx * u, q[1] + dy * u, r * 0.8 * u, r * 0.62 * u, "#fbfbf7", 0);
+    p.ell(q[0] - 2 * u, q[1] - 2 * u, 1.6 * u, 1.1 * u, "#dfe8f0", 0);
+  }
+};
+/** the moustache ladder, front view: every size is clear of the mouth (cy + 20u) so the mouth acts as before */
+const qStache = (c: HeadCtx, mx: number, cy: number, k: QStache, s0: number) => {
+  const { p, o, u } = c, col = o.moustache!;
+  const X = (s: number, x: number) => mx + s * x * u * s0, Y = (y: number) => cy + y * u;
+  for (const s of [-1, 1]) {
+    if (k === "small") {
+      // neat, short, proud: a trim brush with tips that lift a little
+      taperPath(p, spline([[X(s, 0.5), Y(12.2)], [X(s, 5), Y(12.9)], [X(s, 9.5), Y(13.2)], [X(s, 11.5), Y(12.2)]], 5), 4.4 * u * s0, 1.6 * u, col);
+    } else if (k === "full") {
+      // full and dark, a little heavier at the corners (the ends stop above the mouth corners)
+      taperPath(p, spline([[X(s, 0.6), Y(11.4)], [X(s, 8), Y(12.2)], [X(s, 15), Y(14.4)], [X(s, 19.5), Y(16.6)]], 6), 7 * u * s0, 2.4 * u, col);
+    } else if (k === "handlebar") {
+      // ENORMOUS and upswept: out past the cheeks, the ends curling up to the eye line
+      taperPath(p, spline([[X(s, 0.6), Y(11.2)], [X(s, 10), Y(13.6)], [X(s, 22), Y(14)], [X(s, 32), Y(8)], [X(s, 35), Y(0.5)], [X(s, 32.5), Y(-3.5)]], 6), 8.6 * u * s0, 1.8 * u, col);
+      p.stroke(spline([[X(s, 5), Y(12.2)], [X(s, 16), Y(12.9)], [X(s, 26), Y(9.6)]], 5), 0.9 * u, mix(col, INK, 0.28));
+    } else {
+      // huge: a great bush, thick all the way, the ends flaring up and out
+      taperPath(p, spline([[X(s, 0.5), Y(10.6)], [X(s, 11), Y(12.4)], [X(s, 22), Y(15.2)], [X(s, 29.5), Y(12)], [X(s, 32), Y(6.5)]], 6), 11.5 * u * s0, 3.4 * u, col);
+      for (const t of [6, 12, 18]) p.stroke([[X(s, t), Y(10.8 + t * 0.08)], [X(s, t + 2.6), Y(15 + t * 0.12)]], 0.9 * u, mix(col, WHITE, 0.22));
+    }
+  }
+};
+/** the moustache ladder in profile: drawn over toon.ts's one profile stroke, growing back across the cheek */
+const qStacheSide = (c: HeadCtx, hx: number, hc: number, k: QStache, s0: number) => {
+  const { p, o, u } = c, col = o.moustache!;
+  const X = (x: number) => hx + 41 * u - (41 - x) * u * s0, Y = (y: number) => hc + y * u;
+  if (k === "small") return;
+  if (k === "full") taperPath(p, spline([[X(41), Y(13.2)], [X(33), Y(14.2)], [X(26.5), Y(16.6)], [X(24), Y(18.6)]], 5), 6.6 * u * s0, 2.2 * u, col);
+  else if (k === "handlebar") taperPath(p, spline([[X(41.5), Y(13)], [X(32), Y(15.4)], [X(20), Y(13.6)], [X(13), Y(6.5)], [X(14), Y(1)]], 6), 8.2 * u * s0, 1.8 * u, col);
+  else taperPath(p, spline([[X(42), Y(12.4)], [X(32), Y(14.6)], [X(22), Y(15.6)], [X(15.5), Y(10.5)], [X(15), Y(6)]], 6), 11 * u * s0, 3.2 * u, col);
 };
 
 // ---------------- cloth patterns (drawn inside a clip) ----------------
@@ -3520,6 +3624,34 @@ const pearlsFront = (c: BodyCtx, n: 1 | 2, gem = "#2e9a63") => {
  *  under the right arm (screen left; every coat of the film is tied the same way), pearls; today's checked shirt */
 const bTorso = (c: BodyCtx, B0: BDress): boolean => {
   const { p, o, W, HH, u, tcx, chin, torsoBot, T, facing, light } = c, f = facing || 0, fx = tcx + 2 * u * f, K = B0.coat, col = o.jacket;
+  if (B0.wc) {
+    // Phalke: the striped shirt, its collar, and the dark waistcoat's two fronts meeting below a V, buttons down the edge
+    const w = B0.wc, vy = chin + 0.34 * HH, bot = torsoBot + 20;
+    if (w.stripe) for (let x = tcx - W; x < tcx + W; x += 5.5 * u) p.stroke([[x, chin - 0.3 * HH], [x, bot]], 1.1 * u, w.stripe);
+    if (c.back) {
+      // CAST-2 rear view: the waistcoat's back in one dark panel below the shirt's collar band, a centre seam, the
+      // half-belt with its little buckle at the small of the back
+      const cy0 = chin + 0.05 * HH, pan: P2[] = [[tcx - 1.3 * W, cy0 + 0.04 * HH], [tcx - 0.18 * W, cy0], [tcx + 0.18 * W, cy0], [tcx + 1.3 * W, cy0 + 0.04 * HH], [tcx + 1.3 * W, bot], [tcx - 1.3 * W, bot]];
+      p.gradFill(pan, w.col, shadowOf(w.col), light, 0.3);
+      p.stroke([[tcx - 0.18 * W, cy0], [tcx + 0.18 * W, cy0]], 1.1 * u, mix(w.col, WHITE, 0.3));
+      p.band([[tcx - 0.2 * W, chin - 0.04 * HH], [tcx + 0.2 * W, chin - 0.04 * HH]], mix(col, WHITE, 0.3), 0.07 * HH, 1 * u);
+      p.stroke([[tcx, cy0 + 0.02 * HH], [tcx, bot]], 1.2 * u, mix(w.col, WHITE, 0.2));
+      const by = chin + 0.62 * HH;
+      p.band([[tcx - 0.34 * W, by], [tcx + 0.34 * W, by]], mix(w.col, WHITE, 0.12), 0.06 * HH, 1 * u);
+      p.poly([[tcx - 3.5 * u, by - 3 * u], [tcx + 3.5 * u, by - 3 * u], [tcx + 3.5 * u, by + 3 * u], [tcx - 3.5 * u, by + 3 * u]], "#b9a77a", 1.1 * u);
+      return true;
+    }
+    for (const s of [-1, 1]) {
+      const pan: P2[] = [[fx, vy], [fx + s * 0.2 * W, chin - 0.01 * HH], [fx + s * 0.26 * W, chin - 0.3 * HH], [tcx + s * 1.3 * W, chin - 0.3 * HH], [tcx + s * 1.3 * W, bot], [fx, bot]];
+      p.gradFill(pan, w.col, shadowOf(w.col), light, 0.3);
+      p.stroke([[fx, vy], [fx + s * 0.2 * W, chin - 0.01 * HH]], 1.1 * u, mix(w.col, WHITE, 0.3));
+      p.stroke([[fx + s * 0.2 * W, chin + 0.48 * HH], [fx + s * 0.4 * W, chin + 0.47 * HH]], 1 * u, mix(w.col, WHITE, 0.22));
+      p.poly([[fx, chin + 0.06 * HH], [fx + s * 0.15 * W, chin - 0.03 * HH], [fx + s * 0.13 * W, chin + 0.1 * HH]], mix(col, WHITE, 0.4), 1.2 * u);
+    }
+    p.stroke([[fx, vy], [fx, bot]], 1 * u, mix(w.col, WHITE, 0.3));
+    for (let i = 0; i < 4; i++) { const y = vy + 0.04 * HH + i * 0.1 * HH; p.dot(fx + 1.6 * u, y, 1.9 * u, INK); p.dot(fx + 1.6 * u, y, 1.3 * u, "#c9c3b4"); }
+    return true;
+  }
   if (B0.check) {
     checkField(p, tcx - W, chin - 0.3 * HH, tcx + W, torsoBot + 20, u, B0.check);
     for (const s of [-1, 1]) p.poly([[fx, chin + 0.06 * HH], [fx + s * 0.16 * W, chin - 0.03 * HH], [fx + s * 0.14 * W, chin + 0.1 * HH]], mix(col, WHITE, 0.35), 1.2 * u);
@@ -3688,7 +3820,40 @@ const furCollar = (c: BodyCtx, fur: string) => {
   p.inkLine(ring, ow * 0.75, thick);
 };
 /** things of this film worn over the body, before the front arms (front view) */
+/** Phalke's loop of film: round the back of the neck, both ends hanging down the chest, sprocket holes along the edges */
+const filmLoop = (c: BodyCtx) => {
+  const { p, W, HH, u, tcx, chin, torsoBot } = c, FILM = "#2e2a29", HOLE = "#e9e4d8";
+  if (c.back) {
+    // CAST-2 rear view: the loop lies across the back of the collar, both ends gone over the shoulders
+    const pts = curve([tcx - 0.36 * W, chin + 0.06 * HH], [tcx, chin - 0.02 * HH], [tcx + 0.36 * W, chin + 0.06 * HH], 14);
+    p.band(pts, FILM, 8 * u, 0.8 * u);
+    for (const q of along(pts, 9, 0.06, 0.94)) for (const e of [-1, 1]) p.poly(rrect(q[0] - 0.9 * u, q[1] + e * 2.7 * u - 0.7 * u, q[0] + 0.9 * u, q[1] + e * 2.7 * u + 0.7 * u, 0.3 * u), HOLE, 0);
+    return;
+  }
+  for (const s of [-1, 1]) {
+    const pts = curve([tcx + s * 0.22 * W, chin - 0.04 * HH], [tcx + s * 0.31 * W, chin + 0.3 * HH], [tcx + s * 0.25 * W, torsoBot - 0.1 * HH], 12);
+    p.band(pts, FILM, 8 * u, 0.8 * u);
+    for (const q of along(pts, 9, 0.06, 0.96)) {
+      for (const e of [-1, 1]) p.poly(rrect(q[0] + e * 2.7 * u - 0.7 * u, q[1] - 0.9 * u, q[0] + e * 2.7 * u + 0.7 * u, q[1] + 0.9 * u, 0.3 * u), HOLE, 0);
+      p.stroke([[q[0] - 1.6 * u, q[1] + 2.2 * u], [q[0] + 1.6 * u, q[1] + 2.2 * u]], 0.6 * u, "#6a625c");
+    }
+  }
+};
+/** CAST-2: the next cook's open collar: a V of skin under the chin, black curls of chest hair spilling over its edges */
+const chestHair = (c: BodyCtx) => {
+  const { p, u, HH, tcx, chin, T, skin } = c, y0 = chin - 0.01 * HH, w = 0.26 * T.a, y1 = chin + 0.27 * HH;
+  const v: P2[] = [[tcx - w, y0], [tcx + w, y0], [tcx + 1.5 * u, y1], [tcx - 1.5 * u, y1]];
+  p.poly(v, mix(skin, INK, 0.12), 0);
+  p.stroke([[tcx - w, y0], [tcx - 1.5 * u, y1]], 1.4 * u, INK); p.stroke([[tcx + w, y0], [tcx + 1.5 * u, y1]], 1.4 * u, INK);
+  for (let i = 0; i < 14; i++) {
+    const f = (i * 0.618) % 1, y = y0 + 2 * u + (y1 - y0 - 5 * u) * ((i * 0.37) % 1), hw = w * (1 - (y - y0) / (y1 - y0)) + 2 * u;
+    const x = tcx + (f * 2 - 1) * hw;
+    p.arc(x, y, 2.8 * u, 2.2 * u, 200 + 40 * f, 470 + 40 * f, 1.3 * u, INK);
+  }
+};
 const bOver = (c: BodyCtx, B0: BDress) => {
+  if (B0.hairy && !c.back) chestHair(c);
+  if (B0.film) filmLoop(c);
   if (B0.coat?.fur) furCollar(c, B0.coat.fur);
   for (const sh of [B0.shawl, B0.shawl2]) {
     if (!sh) continue;
@@ -3705,6 +3870,16 @@ export type BSideCtx = { p: Pen; o: Outfit; W: number; HH: number; u: number; li
 /** inside the profile torso's clip: the coat's pattern and front edge, pearls, the thin chest wrap, today's shirt */
 const bSideTorso = (c: BSideCtx, B0: BDress): boolean => {
   const { p, o, W, HH, u, light, tcx, T, chin, torsoBot } = c, K = B0.coat, col = o.jacket;
+  if (B0.wc) {
+    // the waistcoat in profile: the front edge a little behind the chest line, the striped shirt showing in front of it
+    const w = B0.wc, bot = torsoBot + 20, ex = tcx + 0.5 * T.a;
+    if (w.stripe) for (let x = tcx - W; x < tcx + W; x += 5.5 * u) p.stroke([[x, chin - 0.3 * HH], [x, bot]], 1.1 * u, w.stripe);
+    const pan: P2[] = [[tcx - 1.3 * W, chin - 0.3 * HH], [tcx + 0.2 * T.a, chin - 0.3 * HH], [tcx + 0.35 * T.a, chin + 0.02 * HH], [ex, chin + 0.36 * HH], [ex + 0.04 * T.a, bot], [tcx - 1.3 * W, bot]];
+    p.gradFill(pan, w.col, shadowOf(w.col), light, 0.3);
+    p.stroke([[tcx + 0.35 * T.a, chin + 0.02 * HH], [ex, chin + 0.36 * HH], [ex + 0.04 * T.a, bot]], 1.1 * u, mix(w.col, WHITE, 0.3));
+    for (let i = 0; i < 3; i++) { const y = chin + (0.42 + i * 0.1) * HH; p.dot(ex - 1.8 * u, y, 1.9 * u, INK); p.dot(ex - 1.8 * u, y, 1.3 * u, "#c9c3b4"); }
+    return true;
+  }
   if (B0.check) {
     checkField(p, tcx - W, chin - 0.3 * HH, tcx + W, torsoBot + 20, u, B0.check);
     p.poly([[tcx + 0.55 * T.a, chin + 0.07 * HH], [tcx + 0.05 * T.a, chin - 0.04 * HH], [tcx + 0.2 * T.a, chin + 0.1 * HH]], mix(col, WHITE, 0.35), 1.2 * u);

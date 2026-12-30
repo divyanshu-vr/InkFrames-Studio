@@ -19,6 +19,7 @@ import { PROPS, PROP_CARDS, BIRBAL_PROPS, mohurDraw } from "./props";
 import { REF, refCourtier, refGuard, refTown } from "./faceref";
 import type { RefId } from "./faceref";
 import { EXPRS } from "./toonbase";
+import { Q, QUEEN_LIST, parent, audience, windowWoman } from "./qcast";
 
 export type SheetItem = { name: string; draw: (p: Pen) => void; size?: [number, number] };
 const L = rad(-125);
@@ -170,6 +171,72 @@ add("Ln lineup", (p) => {
     label.split("|").forEach((ln, j) => g.fillText(ln, x, LGY + 62 + j * 36));
   });
 }, [LNW, LNH]);
+
+// ---- Q: "The Queen Had a Moustache" cast (qcast.ts): every role and look front-on ("Q "), then the poses, profiles
+// and the moustache ladder ("Qx "), then the props ("Qp "). Names must never contain the regression prefixes. ----
+const QEX: Partial<Record<string, [Expr, FrontOpts?]>> = {
+  phalke: ["confident"], cook: ["proud"], queen: ["serene"], queenLather: ["nervous"], queenShaved: ["sad"], rama: ["serene"], sita: ["serene"],
+  father: ["stern", { hold: "walkingStick", side: -1 }], wife: ["deadpan"], king: ["frozen_smile", { pose: "raise", hold: "palmFan", k: 0.1 }],
+  barber: ["neutral", { pose: "hold", hold: "razor", hold2: "latherBowl" }], cameraman: ["neutral"], harmonium: ["smile", { mode: "cross" }], tabla: ["smile", { mode: "cross" }],
+  heroine: ["smile_closed"], kidKing: ["stern"], kidGuard: ["fierce", { hold: "foilSword" }], kidQueen: ["proud"], nextCook: ["neutral"],
+};
+for (const c of QUEEN_LIST) {
+  const [e, fo] = QEX[c.id] ?? [c.id.startsWith("audience") ? "smile" : "smile_closed"];
+  add(`Q ${c.id}`, front(c.o, { expr: e, seed: (c.i % 7) + 1, ...(c.id.startsWith("parent") ? { pose: "raise", hold: "phone" } as FrontOpts : {}), ...fo }));
+}
+const QPOSE: [string, Char, FrontOpts][] = [
+  ["fingerframe", Q.phalke, { pose: "fingerframe", k: 1, expr: "confident" }], ["crank", Q.cameraman, { pose: "crank", k: 0.3, expr: "neutral" }],
+  ["swipe", Q.barber, { pose: "swipe", k: 0.3, hold2: "latherBowl", expr: "neutral" }], ["appeal", Q.queen, { pose: "appeal", k: 1, lookY: -1, expr: "devotion" }],
+  ["cover", Q.phalke, { pose: "cover", k: 1, expr: "nervous" }], ["cover (false)", Q.king, { pose: "cover", k: 1, expr: "nervous" }],
+  ["cover (huge)", Q.nextCook, { pose: "cover", k: 1, expr: "shock" }], ["armsCrossed", Q.father, { pose: "armsCrossed", expr: "stern" }],
+  ["twirl", Q.father, { pose: "twirl", k: 0.2, expr: "smug" }], ["cough", Q.queen, { pose: "cough", k: 0.05, expr: "pained" }],
+  ["splutter", Q.father, { pose: "splutter", k: 0.05, expr: "shock" }], ["appeal (heroine)", Q.heroine, { pose: "appeal", k: 1, lookY: -1, expr: "serene" }],
+];
+for (const [n, c, fo] of QPOSE) add(`Qx pose ${n}`, front(c.o, { seed: (c.i % 7) + 1, ...fo }));
+for (const c of [Q.phalke, Q.cook, Q.queen, Q.father, Q.king, Q.nextCook]) add(`Qx side ${c.id}`, side(c.o, { expr: "neutral" }));
+for (const c of [Q.cook, Q.queenLather, Q.phalke, Q.father, Q.nextCook, Q.heroine]) add(`Qx stache ${c.id}`, bust(c.o, { expr: "neutral", facing: 0 }, 20, 620), [600, 620]);
+const QHOLD: [string, Char, FrontOpts][] = [
+  ["fingerL", Q.phalke, { pose: "fingerframe", k: 1 }], ["razor", Q.barber, { pose: "raise", hold: "razor", k: 0.1 }], ["latherBowl", Q.barber, { pose: "hold", hold: "latherBowl" }],
+  ["looseStache", Q.queenShaved, { pose: "raise", hold: "looseStache", k: 0.1 }], ["tin", Q.cook, { pose: "hold", hold: "tin", k: 0.5 }], ["tiara", Q.cook, { pose: "raise", hold: "tiara", k: 0.1 }],
+  ["cupSaucer", Q.cook, { pose: "hold", hold: "cupSaucer" }], ["steamCup", Q.cook, { pose: "hold", hold: "steamCup", k: 0.5 }], ["paperCrown", Q.kidQueen, { pose: "raise", hold: "paperCrown", k: 0.1 }],
+  ["foilSword", Q.kidGuard, { pose: "raise", hold: "foilSword", k: 0.1 }], ["walkingStick", Q.father, { hold: "walkingStick" }], ["walkingStick points", Q.father, { pose: "point", hold: "walkingStick", side: -1 }],
+  ["phone", parent(1), { pose: "raise", hold: "phone" }],
+];
+for (const [n, c, fo] of QHOLD) add(`Qp ${n}`, front(c.o, { expr: "smile_closed", seed: (c.i % 7) + 1, ...fo }));
+const qk = (label: string, name: string, o: AnimalOpts = {}) => PROP_CARDS[name] && add(`Qp ${label}`, KARD(name, o), [PROP_CARDS[name].card[0], PROP_CARDS[name].card[1]]);
+qk("looseStacheCard", "looseStacheCard"); qk("looseStacheCard flutter", "looseStacheCard", { phase: 0.5 }); qk("tiaraCushion", "tiaraCushion"); qk("foldedSari", "foldedSari");
+qk("cupTower 1", "cupTower", { phase: 1 }); qk("cupTower 6", "cupTower", { phase: 6 }); qk("cupTower 12", "cupTower", { phase: 12 }); qk("harmonium", "harmonium");
+qk("tabla", "tabla"); qk("goldHeap", "goldHeap"); qk("garland", "garland"); qk("stacheFamily", "stacheFamily");
+// ---- Qn: CAST-2 round 3 (the back view next to its front, the turn views, the sit, the window women, profile coughs,
+// the pointed stick, the bigger next cook, bold turbans). ----
+{
+  const ph = Q.phalke.o, fa = Q.father.o, cu = { pose: "carry", hold: "cushion" } as FrontOpts, sd = (o: Outfit, so: SideOpts) => side(o, { expr: "neutral", ...so });
+  add("Qn phalke front carry", front(ph, { ...cu, expr: "confident", seed: 2 }));
+  add("Qn phalke back carry", front(ph, { ...cu, rear: true, seed: 2 }));
+  add("Qn phalke side carry", sd(ph, { arm: "carry", hold: "cushion" }));
+  add("Qn phalke back hide", front(ph, { pose: "hideBack", hold: "cushion", rear: true, seed: 2 }));
+  add("Qn phalke back stand", front(ph, { rear: true, seed: 2 }));
+  add("Qn wife back", front(Q.wife.o, { rear: true, seed: 3 }));
+  add("Qn phalke sit 0.5", front(ph, { mode: "sit", from: { mode: "stand" }, mix: 0.5, seed: 2 }));
+  add("Qn phalke sit 1", front(ph, { mode: "sit", seed: 2 }));
+  add("Qn phalke side sit 0.5", sd(ph, { mode: "sit", from: { mode: "stand" }, mix: 0.5 }));
+  add("Qn phalke side sit 1", sd(ph, { mode: "sit" }));
+  add("Qn father sit 0.5", front(fa, { mode: "sit", from: { mode: "stand" }, mix: 0.5, expr: "stern", seed: 1 }));
+  add("Qn father side sit 1", sd(fa, { mode: "sit", expr: "stern" }));
+  add("Qn father point stick", front(fa, { pose: "point", hold: "stickPoint", side: -1, expr: "stern", seed: 1 }));
+  add("Qn father side aim stick", sd(fa, { arm: "aim", k: 0, hold: "stickPoint", expr: "stern" }));
+  add("Qn cook side cough", sd(Q.cook.o, { arm: "cough", k: 0.05, expr: "pained" }));
+  add("Qn father side splutter", sd(fa, { arm: "splutter", k: 0.05, expr: "shock" }));
+  add("Qn nextcook", front(Q.nextCook.o, { expr: "neutral", seed: 1 }));
+  add("Qn nextcook cover", front(Q.nextCook.o, { pose: "cover", k: 1, expr: "shock", seed: 1 }));
+  add("Qn nextcook side", sd(Q.nextCook.o, {}));
+  for (const i of [0, 2, 3, 4]) add(`Qn audience ${i} bold`, front(audience(i).o, { expr: "smile", seed: (audience(i).i % 7) + 1 }));
+  add("Qn barber bold", front(Q.barber.o, { expr: "neutral", seed: 6 }));
+  add("Qn harmonium bold", front(Q.harmonium.o, { mode: "cross", expr: "smile", seed: 1 }));
+  for (let i = 0; i < 6; i++) add(`Qn window ${i} shutter ${[0, 0.5, 1, 0.3, 0.7, 1][i]}`, front(windowWoman(i).o, { pose: "shutter", k: [0, 0.5, 1, 0.3, 0.7, 1][i], cutY: 560, expr: "smile_closed", seed: i + 1 }));
+  add("Qn window 6 curtain 0.4", front(windowWoman(6).o, { pose: "curtain", k: 0.4, cutY: 560, expr: "stern", seed: 2 }));
+  add("Qn window 7 shutter 0.5", front(windowWoman(7).o, { pose: "shutter", k: 0.5, cutY: 640, expr: "smile", seed: 4 }));
+}
 
 // ---- F: THE FACE REGRESSION (faceref.ts: the foundation's placeholder outfits, frozen). "F " = the foundation's 28 "B "
 // busts, "Fm " = its 12 "M " viseme busts, "Fe " = every expression front-on and in profile, "Fc " = the old costume

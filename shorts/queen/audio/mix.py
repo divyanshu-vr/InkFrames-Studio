@@ -2,7 +2,7 @@
 # sidechain duck + a speech-band dynamic EQ dip, per-section level relative to the voice, word-anchored rides) + the
 # synthesized SFX stem. The user's standard mix: music +3 dB (the template's -13 LU bed -> about -10 LU under the voice),
 # SFX -6 dB (sfx.py), voice unchanged. Mastered to -14 LUFS integrated with an own 4x-oversampled look-ahead limiter
-# (<= -1 dBTP), EXACTLY the picture length (length.json: 2217 frames = 73.9 s), 48 kHz stereo 24-bit. Writes mix.wav +
+# (<= -1 dBTP), EXACTLY the picture length (length.json: 2231 frames = 74.4 s), 48 kHz stereo 24-bit. Writes mix.wav +
 # stem_voice/music/sfx.wav (at mix gain incl. the limiter: voice + music + sfx = mix.wav), cues.md (every event / marker /
 # section with its word anchor, levels, loudness report) and, with --sheets, spectrogram sheets in _check/.
 #   cd shorts/queen/audio && ../../../.venv/Scripts/python.exe -I mix.py [--sheets]
@@ -45,32 +45,21 @@ GUARD_SFX_MARGIN = 12.0          # ... and voice - SFX kept >= this (the SFX dip
 
 # music level per section, LU relative to the voice in that section (after ducking): the template's -13 LU bed + the
 # user's standard "+3 dB music" = about -10 LU; midnight and the fact softer (one held note), the laugh warm and full.
-MUSIC_TARGET = {"hook": -9.5, "dare": -10.0, "midnight": -14.5, "lamp": -12.0, "pounce": -10.0, "court": -10.5,
-                "home": -11.0, "noon": -11.5, "sunset": -12.0, "mock": -10.0, "march": -9.5, "talk": -10.5, "answer": -11.0, "fact": -14.0,
-                "explain": -10.5, "look": -11.5, "laugh": -8.5, "today": -10.5}
+MUSIC_TARGET = {"hook": -9.0, "walk": -10.0, "claps": -12.0, "dancers": -10.0, "cook": -11.5, "moust": -13.0,
+                "father": -12.5, "cups": -10.0, "roll": -9.5, "hall": -12.5, "cough": -14.0, "strip": -11.0,
+                "silent": -11.5, "stage": -10.5, "school": -10.5, "finale": -8.5}
 SILENT_SECTIONS = ()
 
 A, Mk = T.A, T.M
-# music rides (start, end, dB): the stressed words on top of the hits, holes for the cat and the cooker whistles, the
-# near-silence before "Wait, what?", the last word clear
-_CK = T.EV["cooker"]
-DIPS = [(A("dare", 1, -0.05), A("dare", 1, 0.0, "e"), -3.5),                    # the casket lands on 'dare.'
-        (A("Aha", 1, -0.04), A("Aha", 1, 0.0, "e"), -2.5),                      # the stab under 'Aha!'
-        (Mk("QUEEN12", -0.04), A("Queen", 2, 0.0, "e"), -2.5),                # the scoff hit under 'Queen!'
-        (A("never", 1, -0.05), A("there", 1, 0.0, "e"), -2.5),                  # the outburst under 'never cook up there!'
-        (A("bonfire", 1, -0.05), A("bonfire", 1, 0.0, "e"), -3.0),              # the full chord under 'bonfire?'
-        (A("laughs", 1, -0.05), A("coin", 1, -0.05), -2.0),                    # the theme's burst under 'laughs ... every'
-        (A("coin", 1, -0.05), A("coin", 1, 0.0, "e"), -3.5),                    # Sa' on 'coin.' under the word
-        (A("ten", 1, -0.05), A("feet", 1, 0.0, "e"), -2.0),                     # the pot's glide into 'ten feet'
-        (A("Give", 1, -0.05), A("time", 1, 0.0, "e"), -2.5),                    # 'Give it time.' (Queen's line)
-        (A("beaten", 1, -0.05), A("dal", 1, -0.02), -2.5),                      # the mocking stir under 'beaten by'
-        (A("cooked", 1, -0.05), A("cooked", 1, 0.0, "e"), -3.0),                # the end of the message
-        (A("pot", 2, -0.05), A("pot", 2, 0.0, "e"), -3.0),                      # 'Akbar looks at the pot.'
-        (Mk("LAST", -0.08), T.END, -12.0)]                                       # the last word: bed -12 dB
-DIPS += [(T.At(t - 0.05, "whistle"), T.At(t + d + 0.08, "whistle end"), -5.0)  # the cooker whistles in holes
-         for t, d in zip(_CK.times(), (0.3, 0.38, 0.42))]
-# SFX rides: the near-silence before 'Wait, what?' (the beds dip), the last word
-SFX_DIPS = [(Mk("MOON_E", -0.05), Mk("WHAT_E", 0.05), -9.0),
+# music rides (start, end, dB): the stressed words on top of the hits, the cough clear, the last word clear
+DIPS = [(A("shave", 1, -0.05), A("moustache", 1, 0.0, "e"), -2.0),               # the razor and the pop under the hook words
+        (Mk("MARRIED", -0.04), A("married", 1, 0.0, "e"), -3.0),                 # the stop-time sting under 'married'
+        (Mk("FOUND", -0.04), A("queen", 2, 0.0, "e"), -2.0),                     # the motif under 'Found my queen'
+        (Mk("SITA", -0.04), A("Sita", 1, 0.0, "e"), -3.5),                       # the comic sting under 'Sita'
+        (Mk("VOICE", -0.04), A("voice", 1, 0.0, "e"), -4.0),                     # the big sad chord under 'voice'
+        (Mk("LAST", -0.10), T.END, -12.0)]                                        # the last word: bed -12 dB
+# SFX rides: the cough window (nothing may mask it), the last word
+SFX_DIPS = [(Mk("COUGH0", -0.05), Mk("COUGH1", 0.05), -9.0),
             (Mk("LAST", -0.08), T.END, -12.0)]
 
 
@@ -544,9 +533,8 @@ def main():
         sheets(gv, gm, gs, y, words)
 
 
-SHEET_WINDOWS = [(0.0, 6.4, "hook_dare"), (5.8, 14.6, "dare"), (14.0, 22.4, "midnight_lamp"), (21.8, 27.2, "pounce"),
-                 (26.0, 32.0, "court_home"), (31.5, 36.4, "noon_sunset"), (35.6, 40.4, "mock"), (39.6, 46.0, "march_talk"), (45.2, 52.8, "talk_answer"),
-                 (52.4, 58.6, "fact"), (56.4, 64.0, "explain"), (63.5, 69.2, "laugh"), (68.4, T.DUR, "today")]
+SHEET_WINDOWS = [(0.0, 8.0, "hook"), (7.5, 22.0, "walk_dancers"), (21.5, 38.5, "cook_father"), (38.0, 54.0, "cups_cough"),
+                 (53.0, 62.0, "strip_silent"), (61.5, T.DUR, "stage_finale")]
 
 
 def sheets(gv, gm, gs, y, words):
@@ -565,7 +553,7 @@ def write_cues(C, mcues, st_, rows, ww, eb, v_ref, G):
     L = []
     w = L.append
     fmt = lambda x: "-" if (x <= -98 or not np.isfinite(x)) else f"{x:.1f}"
-    w("# Queen's Khichdi - soundtrack cue sheet")
+    w("# The Queen Had a Moustache - soundtrack cue sheet")
     w("")
     w("All sound is original: synthesized in numpy/scipy (`instruments.py`, `sfx_gen.py`), placed by `music.py` / `sfx.py`, "
       "mixed by `mix.py`. No samples, no downloaded music or SFX, no borrowed melodies (no CC0 material is used, so there "
@@ -586,13 +574,7 @@ def write_cues(C, mcues, st_, rows, ww, eb, v_ref, G):
       "frame; a number moves the start (the end keeps its length), `[start, end]` sets both; multi-hit events take "
       "`name#k` (hit k) and `name#n` (the count). Keys the sound does not use are informational (`fx_*`, `lake_*`, "
       "`argue_*`, `payoff_*`, `court_*`: the scenes' raw named times).")
-    w("- **What picture_sync reads:** shots.ts (SHOTS / XFADE / XKIND / JOIN: every boundary), fx_beats `T` (the spark, the "
-      "moon, the fading fan, the lids, the bubble), court_act `T7`..`T10`, `MW0` / `MW1`, `FAINT`, `TWITCH`, `BUBBLE_OFF`, "
-      "court `PUSH_END`, court_fall `ROLL` / `TIP` / `LAND` / `TWITCH_M`, hook `HOOK_T`, argue `ARGUE_T`, payoff "
-      "`PAYOFF_T`, lake `LAKE_T`; and it runs every scene's `stage()` over every frame with the real camera, recording "
-      "`act()` (walk phases -> footsteps, pose cycles -> fan strokes / knee slap / finger drums / the tapping foot, "
-      "`Act.shiver` -> the chattering teeth exactly as anim.ts `chatterVis` draws the jaw), `catCue`, `twigToss` / "
-      "`twigFlare`, `dipSplash`, `dustPuff` (the casket and the pole), `wader`.")
+    w("- **picture_sync:** could not read this film's scene code (shotkit.ts: creep rates must be sorted by frame); the shutter claps, the two iris frames and every shot boundary are word-anchored times here until events.json exists.")
     w(f"- Overrides in use: {len(T.OVERRIDES)} keys.")
     w("")
     w("## Files")
@@ -602,7 +584,7 @@ def write_cues(C, mcues, st_, rows, ww, eb, v_ref, G):
     w("| `stem_voice.wav` / `stem_music.wav` / `stem_sfx.wav` | stems at mix gain incl. the master limiter's gain curve: voice + music + sfx = mix.wav |")
     w("| `timeline.py` | THE event table: word anchors for every SFX event, marker, music section and tempo grid |")
     w("| `sfx.py` / `sfx_gen.py` | SFX cue list (levels, reverb space, pan) / the synthesis of every effect |")
-    w("| `music.py` / `instruments.py` | the score / the synthesized instruments (bansuri, sarangi, tabla, tanpura, pizzicato, santoor, swarmandal, glock, manjira) |")
+    w("| `music.py` / `instruments.py` | the score / the synthesized instruments (harmonium, clarinet, sarangi, tabla, plucked bass, pizzicato, wood block, manjira, claps) |")
     w("| `mix.py` / `qa_audio.py` / `analyze.py` | mix + master + this sheet / QA (`qa.json`) / spectrogram sheets (`--sheets`) |")
     w("| `picture_sync.mjs` / `events.json` / `length.json` / `words_canon.json` | picture -> sound sync / the synced times / the exact length / the words |")
     w("")
@@ -624,7 +606,7 @@ def write_cues(C, mcues, st_, rows, ww, eb, v_ref, G):
       f"stressed word, K-weighted; the bed dips under the word, never the voice): " +
       (", ".join(f"'{lab}' {t:.2f} s music {dm:+.1f} sfx {ds:+.1f}" for lab, t, dm, ds in st_["guard"]) or "no rides needed"))
     w(f"- After the last word ends ({T.mark('LAST_E'):.2f} s) the voice stem is at {st_['voice_rms_after_last_word_db']:.1f} dBFS RMS; "
-      "the small button (tabla dha, pizzicato Sa, bansuri Sa', manjira) sits there, never on 'khichdi?'.")
+      "the small button (harmonium G, tabla dha, bass, manjira) sits just after 'heroine.'; the bed is -12 dB under the word.")
     w("")
     w("Stressed words, voice minus bed / voice minus SFX alone (K-weighted over the word, dB): " +
       ", ".join(f"'{k}' {a:+.1f} / {b:+.1f}" for k, (a, b) in st_["key_words"].items()))
@@ -645,15 +627,13 @@ def write_cues(C, mcues, st_, rows, ww, eb, v_ref, G):
     w("")
     w("Tightest words (voice - bed, 400 ms window): " + ", ".join(f"'{wd}' {t:.2f} s {d:.1f} LU" for d, wd, t in ww))
     w("")
-    w("## Music map (original score, D Khamaj: Sa = D; bansuri, sarangi, tabla over a tanpura; Queen's walking line on pizzicato)")
+    w("## Music map (original score, G major with a bluesy Bb, 110 bpm two-step; harmonium, clarinet, plucked bass, tabla, wood block, manjira)")
     w(f"Ducking: {DUCK_DB:.0f} dB broadband + {MID_DUCK_DB:.1f} dB speech-band (0.8-4 kHz) dynamic EQ while the voice speaks "
       "(keyed from the words + the measured voice energy). Music target per section, LU under the voice (after ducking): " +
       ", ".join(f"{k} {v:+.1f}" for k, v in MUSIC_TARGET.items()) + ". Applied section gains (dB): " +
       ", ".join(f"{k} {v:+.1f}" for k, v in st_["sec_gains"].items()) + ".")
     w("")
-    w("THE THEME (8ths): `_ P - m G R G m - P D n - D P -` (the question) / `S' - n D P m G R G - R - S - - -` (the answer). "
-      "QUEEN'S LICK: `P n D P`. THE WALKING LINE (quarters, pizzicato, D3 down to D2): `.S .G .P .n | .D .P .m .G`. All "
-      "composed for this film.")
+    w("THE CASTING MOTIF (16 eighths, 4 bars of 2/4; chords G C D G): `G4 B4 D5 - | E5 D5 B4 - | A4 Bb4 B4 D5 | D5 B4 G4 -`. Hook (harmonium, then clarinet), Found my queen, pizzicato on the film strip, a cheap school keyboard, and in full on the last line. Stops (gates on the whole music bus): the dancers' door, Over my dead body, the cough. All composed for this film.")
     w("")
     w("| section | from (anchor) | s | to | s | music |")
     w("|---|---|---|---|---|---|")
@@ -703,12 +683,9 @@ def write_cues(C, mcues, st_, rows, ww, eb, v_ref, G):
         w(f"| {i + 1} | `{e.name}`{kind}{ov} | {e.t:.3f} | {e.t * T.FPS:.0f} | {e1} | {htxt} | `{e.at!r}` | {e.at.ctx()} | {e.desc} | "
           f"{c.naive:+.0f} | {c.applied:+.1f} | {vI + meas:.1f} | {c.space} |")
     w("")
-    w("Signature sounds: the twig fire's crackle (`fire_twig1..3`, `twig1_land`, `twig13_land`); the chattering teeth as a "
-      "tuned wood-block rhythm (`teeth_night`, `teeth_explain`: one clack per picture jaw-clap); the lid's clack on 'No gold' "
-      "(`lid_shut6`); the spark's 'tss' (`spark_dies`, `ray_spark_dies`); the plume's spring (`plume_yelp`, `plume_dal`, "
-      "`plume14`, `plume_wide`); the cat's one 'mrrp' (`mrrp`); the neighbour's pressure cooker, three whistles (`cooker`).")
+    w("Signature sounds: the razor shing and the moustache pop (`razor`, `mous_hook`, `swipe`, `mous_pop`); the camera crank beds (`crank_a`, `crank_b`); the six shutter claps (`shutters`); the iris whups (`iris1`, `iris2`); the splutter after the cough (`amb_hall2`); the projector ticks on the film strip (`strip`); the school beep and the parents' claps (`beep`, `claps19`).")
     w("")
-    w("Not an SFX event (in the voice): every spoken line, including 'Aha!' and the emperor's and Queen's lines.")
+    w("Not an SFX event (in the voice): every spoken line, and the cough itself (the voice's own sound; the music and SFX are out for it).")
     w("")
     if T.WARNINGS:
         w("## Timeline warnings")

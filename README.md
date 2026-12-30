@@ -5,14 +5,34 @@ Studio plan (offers, client process, pricing): see the "Ink Frames Studio: launc
 
 ## Setup on a new machine
 
-```sh
-git lfs install
-git clone https://github.com/divyanshu-vr/InkFrames-Studio.git
-cd InkFrames-Studio
-npm ci
-python -m venv .venv && ./.venv/Scripts/pip install -r requirements.txt   # sound, voice and QA tools
-npm run dev            # Remotion Studio
+Windows 10 or 11 with an NVIDIA graphics card and about 25 GB free. In PowerShell:
+
+```powershell
+winget install --id Git.Git -e
+winget install --id GitHub.cli -e
+# close PowerShell, open it again, then:
+gh auth login
+gh repo clone divyanshu-vr/InkFrames-Studio C:\InkFrames-Studio
+cd C:\InkFrames-Studio
+powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
+
+`setup.ps1` installs the programs, packages, render browser and listening models, then checks everything and renders one
+test picture. Run it again after any stop. `-CheckOnly` tests an installed studio. Then `npm run dev` opens Remotion Studio.
+
+For Claude Code, install it and sign in, then add the plugins used here:
+
+```powershell
+claude plugin marketplace add DietrichGebert/ponytail
+claude plugin marketplace add Leonxlnx/taste-skill
+claude plugin install mattpocock-skills@claude-plugins-official
+claude plugin install playwright@anthropic-plugin-directory
+claude plugin install ponytail@ponytail
+claude plugin install taste-skill@taste-skill
+```
+
+The studio's own skills and agents (`.claude/`) come with the repo; `setup.ps1` puts Claude's notes (`handover/memory/`) in
+place. Open work: `handover/NEXT.md`.
 
 Keep the React 18 / @react-three/fiber 8 / postprocessing 2 pins: the React 19 stack renders blank.
 
@@ -52,6 +72,8 @@ Projects don't collide because each one only touches its own folders. The rules:
 ## What is not in git
 
 - `out/`, `remotion-tmp/`: renders and temp. Finals go to the client delivery drive.
+- `.ears/`: the listening tool and models; `setup.ps1` installs them.
+- `studio/`: brochure and showreel work area, local only.
 - `assets/`: raw downloads (Kenney kits etc.); re-download from the source.
 - `study/`, `shorts/*/refs/`: third-party reference videos and images, kept local only.
 - `shorts/*/audio/stem_*.wav`, `mix.wav`, `shorts/*/voice/work/`: rebuilt by the sound and voice scripts.
@@ -68,4 +90,5 @@ Media that renders need (models, wav, mp3, images, fonts) is stored with Git LFS
 | rockets | own channel | delivered |
 | birbal | own channel | delivered (base engine) |
 | colachel | own channel | shelved (ship and ocean lab kept) |
-| queen | own channel | in progress |
+| queen | own channel | delivered |
+| cine | own channel | proof film of the cinematic style; base engine for series |

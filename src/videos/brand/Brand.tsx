@@ -210,6 +210,17 @@ export const BIRBAL_THUMB: ThumbSpec = {
   ],
 };
 
+// "The Queen Had a Moustache": the hook, the queen's eyes wide over her lathered moustache while Phalke and her father
+// sweat on the bench (final frame 30, no captions, rendered at 2160 x 3840), zoomed in on her face
+export const QUEEN_THUMB: ThumbSpec = {
+  bg: "brand/thumb_bg_queen.jpg", maxWidth: 1340, bgScale: 1.6, bgY: -300, topBand: 900, topAlpha: 0.7, botBand: 1000, botAlpha: 0.85,
+  lines: [
+    { text: "INDIA'S FIRST", y: 230, size: 160, dx: 0, tilt: -0.05, tracking: 0.05, palette: "silver" },
+    { text: "HEROINE", y: 470, size: 290, dx: 10, tilt: -0.05, tracking: 0.07, palette: "copper" },
+    { text: "HAD A MOUSTACHE!", y: 1930, size: 168, dx: 10, tilt: -0.04, tracking: 0.05 },
+  ],
+};
+
 const drawThumb = (g: CanvasRenderingContext2D, img: HTMLImageElement, t: ThumbSpec) => {
   const W = 1440, H = 2560, s = t.bgScale ?? 1, by = t.bgY ?? 0;
   if (by > 0) {
@@ -247,3 +258,4 @@ export const BrandThumb: React.FC = () => useThumb(DIWALI_THUMB);
 export const BrandThumbTughlaq: React.FC = () => useThumb(TUGHLAQ_THUMB);
 export const BrandThumbRockets: React.FC = () => useThumb(ROCKETS_THUMB);
 export const BrandThumbBirbal: React.FC = () => useThumb(BIRBAL_THUMB);
+export const BrandThumbQueen: React.FC = () => useThumb(QUEEN_THUMB);

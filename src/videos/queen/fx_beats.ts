@@ -28,7 +28,7 @@ import type { Stage, CamInfo, Place, FxPlace } from "./cast";
 import { SU } from "./cast";
 import type { Pen, Outfit } from "./toon";
 import { eyePos } from "./toon";
-import type { V3, SetName } from "./sets/types";
+import type { V3, AnySet } from "./sets/types";
 import { BEATS } from "./shots";
 import { SET_POINTS, SET_VIEWS } from "./sets/index";
 import * as LAKE from "./sets/lake";
@@ -40,8 +40,8 @@ import type { TileField, TileTimes, BreathOpts, TilesOpts, CoinGlowOpts, BubbleO
 
 /** a reaction lands 2 f before its word */
 export const LEAD = 2 / 30;
-const P = (set: SetName, name: string, fb: V3 = [0, 0, 0]): V3 => (SET_POINTS[set][name] as V3 | undefined) ?? fb;
-const fovOf = (set: SetName, view: string, fb: number) => SET_VIEWS[set][view]?.fov ?? fb;
+const P = (set: AnySet, name: string, fb: V3 = [0, 0, 0]): V3 => (SET_POINTS[set][name] as V3 | undefined) ?? fb;
+const fovOf = (set: AnySet, view: string, fb: number) => SET_VIEWS[set][view]?.fov ?? fb;
 /** the lake's tile path and pace, read defensively (SETS-LAKE may retire the tile constants with the tiles) */
 const LK = LAKE as unknown as { TILE?: [number, number]; TILE_DIR?: [number, number]; PACE?: number };
 const TILE_DIR: [number, number] = LK.TILE_DIR ?? [0, -1], TILE: [number, number] = LK.TILE ?? [0.9, 1.0], PACE = LK.PACE ?? 1.2;

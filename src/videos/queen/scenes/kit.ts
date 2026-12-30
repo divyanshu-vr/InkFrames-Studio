@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { person, blob, lidAt, Stage, CamInfo, Place, SU, LEAD, q, light2D, newStage } from "../cast";
 import { Pen, FrontOpts, SideOpts, handPos, handPosSide, eyePos, eyePosSide, Expr } from "../toon";
 import { smooth, hh, FPS } from "../timing";
-import type { V3, SetName } from "../sets/types";
+import type { V3, AnySet } from "../sets/types";
 import { SET_MARKS, SET_POINTS } from "../sets/index";
 import type { Char } from "../rcast";
 import { Act, idle, addAct, visemeAt, talkEnergy, laughK, laughHeave, shiverAct, chatterVis, pantAct, pantVis } from "./anim";
@@ -18,9 +18,9 @@ export const dyn = (m: unknown) => m as Dyn;
 // ---------------- helpers ----------------
 export const tmp = new THREE.Vector3();
 /** a set's mark (feet position), or the fallback when the set does not have it (yet) */
-export const M = (set: SetName, name: string, fb: V3 = [0, 0, 0]): V3 => (SET_MARKS[set][name] as V3 | undefined) ?? fb;
+export const M = (set: AnySet, name: string, fb: V3 = [0, 0, 0]): V3 => (SET_MARKS[set][name] as V3 | undefined) ?? fb;
 /** a set's named anchor point (props, animals, coin paths: SetModule.POINTS), or the fallback */
-export const PT = (set: SetName, name: string, fb: V3 = [0, 0, 0]): V3 => (SET_POINTS[set][name] as V3 | undefined) ?? fb;
+export const PT = (set: AnySet, name: string, fb: V3 = [0, 0, 0]): V3 => (SET_POINTS[set][name] as V3 | undefined) ?? fb;
 /** a reaction that lands LEAD before time t0 */
 export const after = (t: number, t0: number) => t >= t0 - LEAD;
 export const ramp = (t: number, a: number, b: number) => smooth((t - a) / Math.max(1e-3, b - a));
@@ -301,3 +301,29 @@ export const release = (cam: CamInfo, put: Put, tRel: number, side?: -1 | 1): { 
 };
 /** catchAt(): where a hand will be at the catch time (`put.a` = track(tCatch, ...)): the end of a flight (to = p) */
 export const catchAt = (cam: CamInfo, put: Put, tCatch: number, side?: -1 | 1): { p: V3; t: number } => release(cam, put, tCatch, side);
+
+// ---------------- CAST-2 (The Queen Had a Moustache): the back view and the turning card ----------------
+/** seen from BEHIND (toon FrontOpts.rear): the hair, the turban and the waistcoat back; no face. Poses read the same as
+ *  the front (his right hand is still on screen left, so keep two-handed poses: "carry", "hideBack", "stand") */
+export const back = (out: Stage, cam: CamInfo, t: number, who: Char, p: V3, a: Act = {}, x: Partial<Put> = {}) =>
+  act(out, cam, t, { who, p, a: { ...a, sideView: false }, ...x, fo: { ...(x.fo ?? {}), rear: true } });
+/** arm poses that exist in both views under the same name (the profile gets them as sideArm) */
+const SIDE_TOO = new Set<string>(["carry", "hideBack", "cough", "splutter"]);
+/** the view of someone FACING world yaw `facing` (0 = +z, same convention as yawTo) seen from this camera: the
+ *  camera's azimuth round him relative to his facing picks front (< 60 deg), profile (60..120, facing the right way on
+ *  screen) or back (> 120). A clean swap at the thresholds (an orbit crosses each once). */
+export const viewOf = (cam: CamInfo, p: V3, facing: number): { view: "front" | "side" | "back"; dir: 1 | -1; rel: number } => {
+  let rel = yawTo(cam, p[0], p[2]) - facing;
+  rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+  const ar = Math.abs(rel), dir: 1 | -1 = Math.sin(facing) * cam.right.x + Math.cos(facing) * cam.right.z >= 0 ? 1 : -1;
+  return { view: ar < Math.PI / 3 ? "front" : ar > (2 * Math.PI) / 3 ? "back" : "side", dir, rel };
+};
+/** a card that TURNS as the camera goes round him (shot 5's 180-degree orbit): the same act in all three views. A
+ *  front pose named in SIDE_TOO becomes the profile's sideArm (pose "carry" + hold "cushion" reads in every view) */
+export const turnable = (out: Stage, cam: CamInfo, t: number, who: Char, p: V3, facing: number, a: Act = {}, x: Partial<Put> = {}) => {
+  const v = viewOf(cam, p, facing);
+  if (v.view === "front") return act(out, cam, t, { who, p, a: { ...a, sideView: false }, ...x });
+  if (v.view === "back") return back(out, cam, t, who, p, a, x);
+  const arm = a.sideArm ?? (a.pose && SIDE_TOO.has(a.pose) ? (a.pose as SideOpts["arm"]) : undefined);
+  return act(out, cam, t, { who, p, a: { ...a, sideView: true, ...(arm !== undefined ? { sideArm: arm } : {}) }, mirror: v.dir < 0, ...x });
+};

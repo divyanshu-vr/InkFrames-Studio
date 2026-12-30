@@ -2,11 +2,11 @@
 // (the court wraps the Tughlaq hall, sets/hall.ts, kept read-only for this) under this film's VIEW / MARK / POINT names.
 // Those names are the CONTRACT: the scenes use them, so the real set must provide every one of them (positions may
 // move; the scenes read them by name). Framing helpers for set owners: toward, faceView, mid.
-import type { SetModule, SetName, View, V3 } from "./types";
+import type { SetModule, AnySet, View, V3 } from "./types";
 import type { LightName } from "../lights";
 
 /** a stand-in: `base`'s geometry under one of this film's set names, with this film's VIEWS / MARKS / POINTS */
-export const standin = (base: SetModule, name: SetName, o: { LIGHT: LightName; VIEWS: Record<string, View>; MARKS: Record<string, V3>; POINTS?: Record<string, V3> }): SetModule => {
+export const standin = (base: SetModule, name: AnySet, o: { LIGHT: LightName; VIEWS: Record<string, View>; MARKS: Record<string, V3>; POINTS?: Record<string, V3> }): SetModule => {
   const first = Object.values(o.VIEWS)[0];
   return { name, build: base.build, KENNEY: base.KENNEY, LIGHT: o.LIGHT, VIEWS: { default: first, ...o.VIEWS }, MARKS: o.MARKS, POINTS: o.POINTS ?? {} };
 };

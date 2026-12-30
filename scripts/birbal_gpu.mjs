@@ -2,7 +2,7 @@
 // this film takes before it touches the GPU, so parallel agents never render at once (two Chrome instances fighting
 // for one GPU gave white / black frames and 3x slower renders on the rockets build). Used by scripts/birbal-still.mjs;
 // scripts/birbal_render.py speaks the same protocol. The other films' tools are untouched.
-//   lock dir   D:/Coding/video recording/remotion-tmp/birbal-gpu.lock/   (mkdir is atomic: whoever creates it holds it)
+//   lock dir   remotion-tmp/birbal-gpu.lock/   (mkdir is atomic: whoever creates it holds it)
 //   owner.json { pid, what, since }                                       (who holds it, for the waiting message)
 //   heartbeat  the holder touches the directory every 10 s; a lock not touched for STALE_S (120 s) is dead (a killed
 //              render) and the next waiter takes it over
@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export const TMP = "D:/Coding/video recording/remotion-tmp";
+export const TMP = decodeURIComponent(new URL("../remotion-tmp", import.meta.url).pathname).replace(/^\/(?=[A-Za-z]:)/, "");
 export const LOCK = TMP + "/birbal-gpu.lock";
 export const STALE_S = 120;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

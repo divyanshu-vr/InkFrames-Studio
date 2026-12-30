@@ -1,0 +1,25 @@
+- [Remotion R3F version pin](remotion-r3f-version-pin.md) — React 18/fiber 8/postprocessing 2 required; React 19 stack renders blank
+- [Kenney 3D assets source](kenney-3d-assets-source.md) — get any 3D props from kenney.nl 3D category (CC0) into public/<video>/kenney/
+- [Diwali short project](diwali-short-project.md) — deadline Nov 7 2026; gods with full expressions, full captions, user AI voice; files in shorts/diwali/
+- [User: Indian mythology shorts](user-indian-mythology-shorts.md) — channel of Indian myth/history fun-fact Shorts; wants premium, honest feedback; works on D:
+- [Feedback: hard cuts](feedback-hard-cuts.md) — max 4 hard cuts per short, continuous camera moves/dissolves; user watches full render before changes
+- [Next video changes](next-video-changes.md) — Diwali accepted as-is; apply cut/look/character fixes on the next short
+- [Voice speed-up recipe](voice-speedup-recipe.md) — ElevenLabs voice → voice_trim.py → voice_psola.py --tempo 1.10 (user-approved, bit-exact rebuilt)
+- [Tughlaq short project](tughlaq-short-project.md) — 2nd short: Tughlaq copper token currency; plan visuals first, voice after fact-check
+- [Feedback: India signal in hook](feedback-india-signal-hook.md) — hook line says India/Indian + Indian visual in first 3 s; real 'Wait, what?' gotcha every script
+- [Colachel short project](colachel-short-project.md) — SHELVED 2026-11-08 (user found it dull); research + ship/ocean lab kept for reuse
+- [Feedback: story simplicity](feedback-story-simplicity.md) — one Indian hero, one absurd act, one mechanism+analogy, ≤3 names; chain test: every line joins by but/so/because
+- [Rockets short project](rockets-short-project.md) — 3rd short LOCKED: Mysore iron rockets → US anthem; ≤75 s; strict skill formula; visuals planned before building
+- [Feedback: calmer camera](feedback-camera-calmer.md) — Tughlaq camera 'too much': match storm-oil ref (slow moves, cuts/crossfades, ≤2 match dissolves); faces 'perfect', keep as is
+- [Feedback: build turnaround](feedback-build-turnaround.md) — rockets took 8+ h; set camera caps + blocking stills BEFORE staging, one GPU queue
+- [Birbal short project](birbal-short-project.md) — 4th short: Birbal's khichdi, DELIVERED 2026-11-14 (final 2K, thumbnail, UPLOAD.md); multi-agent sandbox build
+- [Feedback: soft light, no clipping](feedback-soft-light-no-clipping.md) — harsh beams and bodies sinking into floors / cut by poles read cheap; check every frame of a move
+- [Usage cost findings](usage-cost-findings.md) — measured 2026-11-18: 2/3 of usage is agents re-reading 400k+ contexts; polish loop 56 %; ranked levers, Videohub notes
+- [5th short ideas](fifth-short-ideas.md) — idea pitches v3; user picked A (Phalke) on 2026-11-23; pea plant kept for later; B Shivaji dropped 2026-12-30
+- [Feedback: lean flow](feedback-lean-flow.md) — user reviews the picture; sonnet for research/sound/QA, top model for story+code; reuse via shorts/LIBRARY.md + short_fork.py; voiced animatic gate
+- [Queen short project](queen-short-project.md) — 5th short: "The Queen Had a Moustache" (Phalke + cook); shorts/queen/; DELIVERED 2026-11-24 (final 2K, thumbnail, UPLOAD.md)
+- [Studio launch](studio-launch.md) — 2026-11-23 InkFrames Studio: private GitHub repo + LFS, plan doc link, parallel-work rules (own folders, shared files one editor)
+- [Feedback: check once](feedback-check-once.md) — check finished work ONCE; report what falls short instead of redoing; redo only when the user says so
+- [Series shift](series-shift.md) — 2026-12-30: two-part cliffhanger stories incl. sensitive topics; `series-script` + `cinematic-short` skills made; look reference = Segment Zero reels, not the old films
+- [Fast GPU in Chrome](fast-gpu-chrome.md) — renders ran on the Intel chip; `--force_high_performance_gpu` fixes it (cine tools only so far); canvas→texture needs willReadFrequently
+- [Feedback: Poly Haven first](feedback-polyhaven-first.md) — textures from polyhaven.com first (`scripts/cine_fetch.py`), generate only when nothing fits

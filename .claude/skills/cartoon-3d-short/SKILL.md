@@ -5,6 +5,8 @@ description: Make a ~55-70 s vertical cartoon story short in the "2D characters 
 
 # Cartoon 3D story short (three.js + Remotion)
 
+**Cinematic films** (photo-real lit world, film camera, human acting; the style of every series part from 2026-12-30 on) are made with the `cinematic-short` skill. It uses this file only for "Lean production flow" and pipeline step 12.
+
 Proven example: **The Bridge That Fell for a Song**. It is an original 67 s short about the 1831 Broughton bridge and 74 soldiers marching in step.
 - Code: `src/videos/bridge/` of your Remotion project (composition `BridgeShort`, 1080x1920, 30 fps).
 - Script, voice and sound: `~/bridge-short/`.
@@ -63,7 +65,7 @@ This section overrides older text in this skill wherever they disagree: the veri
 ### 2. The user is the reviewer
 - No verifier agents, no "independent review", no QA agent looking at frames for style. Agents fix exactly what the user's notes say and stop.
 - **Live preview.** Start it in the background at every gate and give the user the link:
-  `TEMP="D:/Coding/video recording/remotion-tmp" TMP="$TEMP" npx remotion studio src/sandboxes/<film>_main/index.tsx --no-open --port 3987`
+  `TEMP="$(cygpath -m "$PWD")/remotion-tmp" TMP="$TEMP" npx remotion studio src/sandboxes/<film>_main/index.tsx --no-open --port 3987`
   It is ready in about 30 s at http://localhost:3987, reloads when a file is saved, plays the voice, and shows the shot label and the film frame on screen.
 - **Motion with sound.** A half-size review file with the labels burned in:
   `./.venv/Scripts/python.exe scripts/<film>_render.py out/<film>/review r1 --scale 0.5 --preview`
@@ -102,6 +104,7 @@ This section overrides older text in this skill wherever they disagree: the veri
 1. **Topic and facts.** Pick one surprising true story with a physical cause and effect (it should be visual), plus a simple everyday analogy that explains it.
    - Write the facts with their source at the top of `SCRIPT.md`.
 2. **Script** (~3.7 words/s, 55-70 s). Beat formula from the bridge short:
+   - For a story in parts (part 1 / part 2), or any attack or tragedy, use the `series-script` skill for this step instead.
    - **Hook:** the absurd fact in one line ("Seventy-four soldiers knocked down an iron bridge just by walking across it.").
    - **Setting:** year, place, pride.
    - **Action:** escalation over three or four beats, each a little bigger.
@@ -138,6 +141,7 @@ This section overrides older text in this skill wherever they disagree: the veri
    - Every pixel parameter scales with output height / 1920.
 8. **Sound** (`~/bridge-short/audio/`: timeline.py, sfx_gen.py, sfx.py, music.py, instruments.py, dsp.py, mix.py).
    - Event table → synthesized SFX plus an original score ducked under the voice.
+   - **New sound effects: real recordings first** (shelf, Openverse, earshot's library, then code), checked by the ears: `cinematic-short/references/SOUND.md`, "Where a sound comes from" and "The ears".
    - Output: mix.wav (48 kHz, exact length), stems and cues.md.
    - Lock the picture's time constants before the sound is made. Any later timing change means re-running the sound.
    - Better: SYNC SOUND TO PICTURE FROM THE SCENE CODE.

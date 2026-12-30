@@ -328,7 +328,14 @@ export type Pose = "stand" | "wave" | "namaste" | "point" | "shrug" | "cheer" | 
   // MOTION (Birbal's Khichdi; scenes/anim.ts header lists each one). One-arm poses use `side`; they all work standing,
   // squatting (mode "squat"), on the heels and cross-legged: the other hand rests on its knee / thigh
   | "feed" | "fan" | "chin" | "finger" | "aim" | "sweep" | "tuck" | "dip" | "give" | "heavy" | "wade" | "hug" | "catch" | "out"
-  | "salute" | "stir" | "waist" | "titter" | "toast" | "toast_side" | "tap" | "armsup";
+  | "salute" | "stir" | "waist" | "titter" | "toast" | "toast_side" | "tap" | "armsup"
+  // MOTION (the Queen; qcast.ts header lists each one with its k): finger-frame, camera crank, razor stroke, appeal,
+  // hands over the moustache, arms crossed, moustache twirl, cough, splutter (doubled over)
+  | "fingerframe" | "crank" | "swipe" | "appeal" | "cover" | "armsCrossed" | "twirl" | "cough" | "splutter"
+  // CAST-2 (Queen r3): carry (both hands hold the prop flat in front, at the waist: the tiara cushion), hideBack (hands
+  // behind the back: hidden in front, seen in the rear view), shutter (window woman, both hands pull two shutters to,
+  // k 0 open .. 1 shut), curtain (one hand draws a curtain across, k 0 .. 1)
+  | "carry" | "hideBack" | "shutter" | "curtain";
 /** the voice-driven mouth (scenes/anim.ts visemeAt): open, round (O/U), wide (E/I), F/V (lip under the teeth),
  *  closed M/B/P, all 0..1; k = how much of the expression's mouth gives way to the talking mouth */
 export type Viseme = { open: number; round: number; wide: number; fv: number; mbp: number; k: number };
@@ -462,10 +469,14 @@ export type FrontOpts = {
   hatOff?: boolean;
   /** sand / dust on the face after a face-plant, 0..1 */
   dirt?: number;
+  /** CAST-2: the REAR view (the figure seen from behind: hair, the back of the hat, the coat's back; no face) */
+  rear?: boolean;
+  /** CAST-2: window half-figure: draw nothing below this canvas y (the sill hides it) */
+  cutY?: number;
 };
 
 export type SideOpts = {
-  phase?: number; expr?: Expr; mode?: "march" | "stand" | "swing" | "push" | "kneel" | "walk" | "ride" | "stoop"; blink?: boolean | number; stomp?: number; pose?: number;
+  phase?: number; expr?: Expr; mode?: "march" | "stand" | "swing" | "push" | "kneel" | "walk" | "ride" | "stoop" | "sit"; blink?: boolean | number; stomp?: number; pose?: number;
   /** step length as a multiple of 0.8 m (370 units): matches 1.6 m/s at 2 steps/s; scale by the view's foreshortening */
   stride?: number; light?: number; seed?: number;
   /** push mode: where the hands land at pose 1, in final canvas units (e.g. the swing kid's back) */
@@ -478,7 +489,10 @@ export type SideOpts = {
     // the forehead, head bent), aim (the finger, or the held prop, points along k turns: 0 = ahead, -0.25 = up), stir
     // (both hands round an invisible ladle, k = turns), toast (both palms out to a fire), give (both hands hold the prop
     // out in front, k 0..1 = held close .. held out and tipped)
-    | "dip" | "tuck" | "out" | "cup" | "salute" | "aim" | "stir" | "toast" | "give" | null;
+    | "dip" | "tuck" | "out" | "cup" | "salute" | "aim" | "stir" | "toast" | "give"
+    // CAST-2 (Queen r3): carry (the prop flat in front of the chest, both hands), hideBack (both hands behind the back,
+    // the prop seen), cough (fist to the mouth, k = cough phase: the shoulders jerk), splutter (doubled over, k phase)
+    | "carry" | "hideBack" | "cough" | "splutter" | null;
   hold?: Held | null;
   /** tassel sway / pose phase */
   k?: number;

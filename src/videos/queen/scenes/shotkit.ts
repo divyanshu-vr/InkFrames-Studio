@@ -19,7 +19,10 @@
 // The matches and the crossfade into the tile view need NOTHING from the scenes beyond holds anchored on the incoming
 // shot's first frame: transit.ts PINS both cameras through them (they ease to a stop, so the rhyme points sit still).
 //
-// There is NO whip, snap zoom, orbit, arc, crane, follow, dutch tilt, roll, shake or motion blur: camkit throws if you
+// v1.4 adds two (the user's notes), each only in the shots whose shots.ts `move` names it:
+//   pan(a, b, f0, f1, o?)             a PAN: a smootherstep drift from framing a to framing b (6, 12b -> 13), speed-guarded.
+//   orbit(pivot, from, to, f0, f1, o?) THE ORBIT (5 only): 180 degrees round Phalke's head, the head held on its spot.
+// There is NO whip, snap zoom, arc, crane, follow, dutch tilt, roll, shake or motion blur: camkit throws if you
 // call one. To change angle, use the transition shots.ts gives the boundary (a crossfade on moving cameras, or one of
 // the three hard cuts). Every helper is a pure function of the frame; anchor frames to words (F(BEATS[...])).
 //
@@ -28,11 +31,11 @@
 // It prints the per-shot table and EXITS NON-ZERO on any breach of camkit CALM_LIMITS (film p90 speed <= 6 px/f, peak
 // <= 12, zoom <= 1 %/f or 3.3 in reveal shots, no roll, cuts <= 4, matches <= 2, the rhyme of the two matches within
 // 2 % of the frame, time dissolves locked), naming the shot and the frame.
-import type { Ease, Shot, ShotFn } from "../camkit";
-import { full, mixLog, mixCam, camBasis, CALM, CALM_LIMITS, v3 } from "../camkit";
+import type { Cam, Ease, Shot, ShotFn } from "../camkit";
+import { full, mixLog, mixCam, camBasis, camFlow, project, ASPECT, ORBITS, PANS, CALM, CALM_LIMITS, v3 } from "../camkit";
 import type { View, V3 } from "../sets/types";
-import { SET_VIEWS } from "../sets/index";
-import type { SetName } from "../sets/types";
+import { SET_VIEWS, SET_MARKS } from "../sets/index";
+import type { AnySet } from "../sets/types";
 import { FPS, glide } from "../timing";
 import type { Pen } from "../toon";
 import type { Stage } from "../cast";
@@ -45,7 +48,7 @@ export const LEAD_S = 2 / FPS;
 /** push rates per frame AS SEEN: HOLD = a hold's creep (0.2 %/f), SLOW = a long hold's (0.1 %/f) */
 export const HOLD = CALM.hold, SLOW = CALM.slow;
 /** a set's VIEW by name. A missing name THROWS: the VIEW names are the contract between the sets and the scenes. */
-export const V = (set: SetName, name: string): View => {
+export const V = (set: AnySet, name: string): View => {
   const v = SET_VIEWS[set][name];
   if (!v) throw new Error(`shotkit.ts: set "${set}" has no VIEW "${name}" (the VIEW names are the set contract, BRIEF §5)`);
   return v;
@@ -153,6 +156,123 @@ export const reveal = (a: View | ShotFn, b: View | ShotFn, f0: number, dur: numb
     if (u >= 1) return B(f);
     return path === "log" ? mixLog(full(A(f)), full(B(f)), ease(u)) : mixCam(full(A(f)), full(B(f)), ease(u), "line");
   };
+};
+
+// ---------------- PAN and the ONE ORBIT (v1.4, the user's notes) ----------------
+const warned = new Set<string>();
+const warnOnce = (k: string, msg: string) => { if (!warned.has(k)) { warned.add(k); console.warn(msg); } };
+/** a set's VIEW by name, or `fallback` while the set has not built it yet (warns once: report it). Use only for the
+ *  v1.4 contract names a set role still owes (lane_rev, lane_wife, yard_bench); the real view drops in by itself. */
+export const viewOr = (set: AnySet, name: string, fallback: View): View => {
+  const v = SET_VIEWS[set][name];
+  if (v) return v;
+  warnOnce(`v.${set}.${name}`, `shotkit.ts: set "${set}" has no VIEW "${name}" yet: using a placeholder framing`);
+  return fallback;
+};
+/** a set's MARK by name, or `fallback` (warns once) */
+export const markOr = (set: AnySet, name: string, fallback: V3): V3 => {
+  const m = SET_MARKS[set][name];
+  if (m) return m;
+  warnOnce(`m.${set}.${name}`, `shotkit.ts: set "${set}" has no MARK "${name}" yet: using a placeholder spot`);
+  return fallback;
+};
+/** the lens direction from `pos` that puts world point P at screen spot (sx, sy) (NDC, -1..1, y up), no roll */
+const aimDir = (pos: V3, P: V3, sx: number, sy: number, fov: number): V3 => {
+  const t = Math.tan((fov * Math.PI) / 360);
+  let F = v3.norm(v3.sub(P, pos));
+  for (let i = 0; i < 10; i++) {
+    const c = full({ pos, look: v3.add(pos, F), fov }), b = camBasis(c), p = project(c, P, b), ex = sx - p.x, ey = sy - p.y;
+    if (Math.abs(ex) + Math.abs(ey) < 1e-9) break;
+    F = v3.norm(v3.sub(F, v3.add(v3.mul(b.X, ex * t * ASPECT), v3.mul(b.Y, ey * t))));
+  }
+  return F;
+};
+/** a framing built from a lens position: P sits at screen spot [sx, sy] (fractions of the frame from the top left, as
+ *  IRIS and the rhyme rows give them), lens fov, look point `dist` m ahead (placeholders, orbit ends) */
+export const aimed = (pos: V3, P: V3, spot: readonly [number, number], fov: number, dist = v3.len(v3.sub(P, pos))): View => {
+  const F = aimDir(pos, P, spot[0] * 2 - 1, 1 - spot[1] * 2, fov);
+  return { pos, look: v3.add(pos, v3.mul(F, dist)), fov };
+};
+/** a framing turned by `ang` rad round the vertical axis through `pivot` (+ = counter-clockwise seen from above) */
+export const turned = (v: View, pivot: V3, ang: number): View => {
+  const c = Math.cos(ang), s = Math.sin(ang);
+  const r = (p: V3): V3 => { const x = p[0] - pivot[0], z = p[2] - pivot[2]; return [pivot[0] + x * c + z * s, p[1], pivot[2] - x * s + z * c]; };
+  return { pos: r(v.pos), look: r(v.look), fov: v.fov };
+};
+/** a pan blend: the lens glides straight, the view direction slerps (the aim turns at an even rate), the look distance
+ *  lerps, tan(fov / 2) blends geometrically */
+const mixPan = (a: Cam, b: Cam, k: number): Cam => {
+  if (k <= 0) return a;
+  if (k >= 1) return b;
+  const oa = v3.sub(a.look, a.pos), ob = v3.sub(b.look, b.pos), da = v3.len(oa) || 1e-6, db = v3.len(ob) || 1e-6;
+  const pos = v3.lerp(a.pos, b.pos, k), dir = v3.slerp(v3.mul(oa, 1 / da), v3.mul(ob, 1 / db), k);
+  const ta = Math.tan((a.fov * Math.PI) / 360), tb = Math.tan((b.fov * Math.PI) / 360);
+  return { ...mixCam(a, b, k, "line"), pos, look: v3.add(pos, v3.mul(dir, da + (db - da) * k)), fov: (360 / Math.PI) * Math.atan(ta * (tb / ta) ** k), roll: 0 };
+};
+/** the fastest frame of a move (camkit camFlow, as calmStudy reads it) over [f0, f1] */
+const peakOf = (fn: ShotFn, f0: number, f1: number) => {
+  let peak = 0, at = f0, zoom = 0;
+  for (let f = Math.floor(f0); f <= f1; f++) {
+    const q = camFlow(full(fn(f)), full(fn(f + 1)));
+    if (q.speed > peak) { peak = q.speed; at = f; }
+    zoom = Math.max(zoom, Math.abs(q.zoom));
+  }
+  return { peak, at, zoom };
+};
+/** A PAN: one smootherstep drift from framing a to framing b over [f0, f1] (a exact at f0, b exact at f1; each creeps
+ *  at o.rate, default SLOW, outside the move; pass shot fns to control that). Only in shots whose move is "pan"
+ *  (shots.ts), and THROUGH a time dissolve when both shots use the same fn (12b -> 13). THROWS when the drift breaks the
+ *  calm speed limit (camFlow peak over CALM_LIMITS.peak = 12 px/f): lengthen it or bring the views closer. */
+export const pan = (a: View | ShotFn, b: View | ShotFn, f0: number, f1: number, o: { rate?: number; ease?: Ease } = {}): ShotFn => {
+  const rate = o.rate ?? SLOW, ease = o.ease ?? glide, dur = Math.max(1, f1 - f0);
+  const A = asFn(a, f0, rate), B = asFn(b, f1, rate);
+  const fn = (f: number): Shot => {
+    const u = (f - f0) / dur;
+    if (u <= 0) return A(f);
+    if (u >= 1) return B(f);
+    return mixPan(full(A(f)), full(B(f)), ease(u));
+  };
+  const q = peakOf(fn, f0, f1);
+  if (q.peak > CALM_LIMITS.peak * 1.02) throw new Error(`shotkit.ts: pan ${f0}-${f1} peaks at ${q.peak.toFixed(1)} px/f at frame ${q.at} (the calm limit is ${CALM_LIMITS.peak}): make it at least ${Math.ceil((dur * q.peak) / (CALM_LIMITS.peak * 0.92))} f long, or bring the two views closer`);
+  if (!PANS.some((x) => x.f0 === f0 && x.f1 === f1)) PANS.push({ f0, f1 });
+  return fn;
+};
+/** THE ORBIT (shot 5 only; shots.ts move "orbit"): the lens circles round `pivot` (a head) from framing `from` to framing
+ *  `to` over [f0, f1], slow-in slow-out (o.ease, default glide = smootherstep): the azimuth round the pivot, the radius
+ *  and the lens height glide from from's to to's (keep them equal: a constant radius and height; over 5 % apart warns),
+ *  and the lens is re-aimed every frame so the pivot sits on its screen spot (from's spot gliding to to's: build `to`
+ *  with turned(from, pivot, PI) and the spot never moves). o.turn picks the way round (+1 counter-clockwise seen from
+ *  above, -1 clockwise; default the shorter). `from` may still be moving at f0 (a shot fn: the orbit takes it over
+ *  smoothly). Registers itself in camkit ORBITS: calmStudy judges it by CALM_LIMITS.orbit (pivot steady, soft ends). */
+export const orbit = (pivot: V3, from: View | ShotFn, to: View | ShotFn, f0: number, f1: number, o: { turn?: 1 | -1; rate?: number; ease?: Ease } = {}): ShotFn => {
+  const rate = o.rate ?? SLOW, ease = o.ease ?? glide, dur = Math.max(1, f1 - f0);
+  const A = asFn(from, f0, rate), B = asFn(to, f1, rate);
+  const az = (c: Cam) => Math.atan2(c.pos[0] - pivot[0], c.pos[2] - pivot[2]);
+  const rad = (c: Cam) => Math.hypot(c.pos[0] - pivot[0], c.pos[2] - pivot[2]);
+  const wrap = (x: number) => x - 2 * Math.PI * Math.round(x / (2 * Math.PI));
+  const a0 = full(A(f0)), b1 = full(B(f1));
+  let turn = wrap(az(b1) - az(a0));
+  if (o.turn && Math.sign(turn) !== o.turn) turn += o.turn * 2 * Math.PI;
+  const ra = rad(a0), rb = rad(b1);
+  if (Math.abs(ra - rb) > 0.05 * Math.max(ra, rb) || Math.abs(a0.pos[1] - b1.pos[1]) > 0.05 * ra)
+    console.warn(`shotkit.ts: orbit ${f0}-${f1}: the radius goes ${ra.toFixed(2)} -> ${rb.toFixed(2)} m and the lens height ${a0.pos[1].toFixed(2)} -> ${b1.pos[1].toFixed(2)} m (an orbit keeps both)`);
+  const spot = (c: Cam) => { const p = project(c, pivot); return [p.x, p.y]; };
+  const fn = (f: number): Shot => {
+    const u = (f - f0) / dur;
+    if (u <= 0) return A(f);
+    if (u >= 1) return B(f);
+    const e = ease(u), a = full(A(f)), b = full(B(f));
+    // the turn still to go from this frame's `from` lens to `to`'s (from may be moving), nearest to the planned turn
+    const left = turn + wrap(az(b) - az(a) - turn), th = az(a) + left * e, r = rad(a) + (rad(b) - rad(a)) * e;
+    const pos: V3 = [pivot[0] + r * Math.sin(th), a.pos[1] + (b.pos[1] - a.pos[1]) * e, pivot[2] + r * Math.cos(th)];
+    const sa = spot(a), sb = spot(b), ta = Math.tan((a.fov * Math.PI) / 360), tb = Math.tan((b.fov * Math.PI) / 360);
+    const fov = (360 / Math.PI) * Math.atan(ta * (tb / ta) ** e);
+    const F = aimDir(pos, pivot, sa[0] + (sb[0] - sa[0]) * e, sa[1] + (sb[1] - sa[1]) * e, fov);
+    const da = v3.len(v3.sub(a.look, a.pos)), db = v3.len(v3.sub(b.look, b.pos));
+    return { ...mixCam(a, b, e, "line"), pos, look: v3.add(pos, v3.mul(F, da + (db - da) * e)), fov, roll: 0 };
+  };
+  if (!ORBITS.some((x) => x.f0 === f0 && x.f1 === f1)) ORBITS.push({ pivot, f0, f1 });
+  return fn;
 };
 
 // ---------------- placeholder prop cards (fx cards; the CAST / FX owners replace them with the real thing) ----------

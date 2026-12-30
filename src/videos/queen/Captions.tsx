@@ -5,6 +5,7 @@
 import React, { useEffect, useState } from "react";
 import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { WORDS, FPS } from "./timing";
+import { COUGH_T } from "./shots";
 
 type Chunk = { text: string; a: number; b: number };
 const clean = (w: string) => w.replace(/[.,!?;:"]+/g, "");
@@ -15,15 +16,18 @@ export const CHUNKS: Chunk[] = (() => {
   for (const w of WORDS) {
     const cur = out[out.length - 1], txt = clean(w.w);
     const head = cur ? cur.words.join(" ") : "";
-    const joinable = cur && !cur.end && cur.words.length < 3 && w.s - cur.s < 0.32 && (head + " " + txt).length <= (head.length <= 2 ? 16 : 13);
+    // "Wait, what?" (16) is ONE chunk from "Wait" until "Indian" ("what?" alone flashed 5 f)
+    const joinable = cur && head === "Wait" && txt === "what" || cur && !cur.end && cur.words.length < 3 && w.s - cur.s < 0.32 && (head + " " + txt).length <= (head.length <= 2 ? 16 : 13);
     if (joinable) { cur.words.push(txt); cur.e = w.e; cur.end = /[.,!?]$/.test(w.w); }
     else out.push({ words: [txt], s: w.s, e: w.e, end: /[.,!?]$/.test(w.w) });
   }
-  return out.map((c, i) => ({
-    text: c.words.join(" "),
-    a: Math.max(0, Math.round(c.s * FPS) - 2),
-    b: i + 1 < out.length ? Math.round(out[i + 1].s * FPS) - 2 : Math.round(c.e * FPS) + 12,
-  }));
+  // the cough (line 14, between "and" and "Sita.") is a sound, not a word: the caption is OFF through it
+  const c0 = Math.round(COUGH_T.start * FPS), c1 = Math.ceil(COUGH_T.end * FPS);
+  return out.map((c, i) => {
+    const a0 = Math.max(0, Math.round(c.s * FPS) - 2), a = a0 >= c0 && a0 < c1 ? c1 : a0;
+    const b = i + 1 < out.length ? Math.round(out[i + 1].s * FPS) - 2 : Math.round(c.e * FPS) + 12;
+    return { text: c.words.join(" "), a, b: a < c0 && b > c0 ? c0 : b };
+  });
 })();
 
 let fontReady: Promise<void> | null = null;

@@ -191,8 +191,11 @@ export type FxPlace = {
 };
 /** sun = world direction TOWARD the sun */
 export type CamInfo = { pos: THREE.Vector3; right: THREE.Vector3; sun?: THREE.Vector3 };
-export type Stage = { places: Place[]; fx: FxPlace[]; glows: GlowPoint[] };
-export const newStage = (): Stage => ({ places: [], fx: [], glows: [] });
+/** SILVER (silver.ts): a screen-space rectangle drawn as an old film: rect = [x0, y0, x1, y1] in frame fractions from
+ *  the top left, k = 0..1 how much of the film look it gets. Up to SILVER_MAX per frame (the rest are ignored). */
+export type SilverRect = { rect: [number, number, number, number]; k: number };
+export type Stage = { places: Place[]; fx: FxPlace[]; glows: GlowPoint[]; silver: SilverRect[] };
+export const newStage = (): Stage => ({ places: [], fx: [], glows: [], silver: [] });
 
 export const q = (v: number, n = 120) => Math.round(v * n) / n;
 /** drawing resolution by distance: [canvas w, h, scale from the 600 x 1000 design]; sized for the 1440 x 2560 final */

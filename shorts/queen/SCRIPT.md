@@ -1,4 +1,5 @@
-# "The Queen Had a Moustache": script v3.1 (2026-11-23, fact-checked; waiting for the user's OK before voice)
+# "The Queen Had a Moustache": script v3.1 (2026-11-23, fact-checked; APPROVED and VOICED by the user)
+**Voice:** LOCKED, see voice/voice.LOCKED.md (74.33 s). The user added a COUGH between "and" and "Sita." in line 14: a sound, no caption. On screen the audience coughs in shock; the actor never does.
 5th Ink Frames short. Folder and engine name: `queen`.
 Written to the skill formula (STYLE_BIBLE "Script formula" + "Hook / gotcha mechanics", study/ricks/STUDY.md) with the India signal in the hook.
 Chain test: every line joins the one before it with *but*, *so* or *because* (the user's note of 2026-11-19).

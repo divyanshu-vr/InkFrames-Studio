@@ -1,13 +1,14 @@
-// "Birbal's Khichdi" (Ink Frames short #4): Birbal's courtyard, the lake below the palace ridge and the emperor's court;
-// flat cartoon characters in a 3D world, the multi-set engine forked from the rockets short (src/videos/rockets,
-// untouched). Post chain: InkPass (per-set preset: SetModule.INK) -> motion blur pass (idle: the calm camera never
-// asks for it) -> lens blur pre + main -> [bloom (emissive only) + NEUTRAL tone mapping + colour grade], MSAA 4. Every
-// pixel-sized parameter is specified at 1080x1920 and scaled with the output size. Shot changes dissolve between TWO
-// persistent canvases (transit.ts layersAt); three are hard cuts (shots.ts CUTS). Captions (full word-by-word, the
-// user's choice) are a 2D overlay timed to the aligned words; the voice (public/queen/voice.wav) plays until the
-// sound mix replaces it. Length = TOTAL.
+// "The Queen Had a Moustache" (Ink Frames short #5): Phalke's yard studio, the Bombay lane, the tea shop, the picture
+// hall and the film strip; flat cartoon characters in a 3D world, the multi-set engine forked from the Birbal short.
+// Post chain: InkPass (per-set preset: SetModule.INK) -> motion blur pass (idle: the calm camera never asks for it) ->
+// lens blur pre + main -> [bloom (emissive only) + NEUTRAL tone mapping + colour grade + SILVER (silver.ts: the
+// old-film rectangles the stage asks for)], MSAA 4. Every pixel-sized parameter is specified at 1080x1920 and scaled
+// with the output size. Shot changes dissolve between TWO persistent canvases (transit.ts layersAt); two are hard cuts
+// (shots.ts CUTS) and two are silent-film IRISES (the layer's circle mask over the composer's black). Captions (full
+// word-by-word, the user's choice) are a 2D overlay timed to the aligned words; the voice (public/queen/voice.wav)
+// plays until the sound mix replaces it. Length = TOTAL.
 // PREVIEW MODE (inputProps {"preview": true}, and the Remotion Studio unless {"preview": false}): the HUD in the
-// bottom-left corner (the masters keep their key things at the top: the pot, the moon) (plan label, master, how the shot starts, set, light, frame) and the caption-safe line at 62 %.
+// bottom-left corner (plan label, master, how the shot starts, set, light, frame) and the caption-safe line at 62 %.
 // Never in a final render.
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
@@ -21,6 +22,7 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { MotionBlurEffect } from "./motionblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
+import { SilverEffect, filmFrame } from "./silver";
 import { Kit } from "./build";
 import { TOTAL, FPS, shotById, layersAt, shotAt, camAt, inKind } from "./story";
 import { DOF } from "./scenes/index";
@@ -36,8 +38,8 @@ import { Captions } from "./Captions";
 export const QUEEN_FRAMES = TOTAL;
 
 /** A/B switches for test stills only (inputProps `{ post: { ink: false, ... } }`); everything is on by default. */
-type PostToggles = { ink: boolean; mblur: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean; captions: boolean; voice: boolean; dpr?: number };
-const toggles = (): PostToggles => ({ ink: true, mblur: true, lens: true, pre: true, bloom: true, grade: true, grain: false, captions: true, voice: true,
+type PostToggles = { ink: boolean; mblur: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; silver: boolean; grain: boolean; captions: boolean; voice: boolean; dpr?: number };
+const toggles = (): PostToggles => ({ ink: true, mblur: true, lens: true, pre: true, bloom: true, grade: true, silver: true, grain: false, captions: true, voice: true,
   ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}) });
 
 /** preview mode: {"preview": true} (review renders, specialists' stills), or the Studio unless {"preview": false} */
@@ -60,7 +62,7 @@ const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 
 const useKit = () => {
   const [kit, setKit] = useState<Kit | null>(null);
-  const [handle] = useState(() => delayRender("birbal kit"));
+  const [handle] = useState(() => delayRender("queen kit"));
   useEffect(() => { loadKit().then((k) => { setKit(k); continueRender(handle); }); }, [handle]);
   return kit;
 };
@@ -76,6 +78,7 @@ const usePost = (light: LightName) => {
     bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
+    silver: new SilverEffect(),
     grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }),
   }), [camera, scene]);
   // fiber v8 marks <primitive dispose={null}> objects by setting obj.dispose = null, so call the class method itself
@@ -92,6 +95,7 @@ const usePost = (light: LightName) => {
         on.bloom ? <primitive key="bloom" object={fx.bloom} dispose={null} /> : null,
         <primitive key="tone" object={fx.tone} dispose={null} />,
         on.grade ? <primitive key="grade" object={fx.grade} dispose={null} /> : null,
+        on.silver ? <primitive key="silver" object={fx.silver} dispose={null} /> : null,
         on.grain ? <primitive key="grain" object={fx.grain} dispose={null} /> : null,
       ].filter((e): e is React.JSX.Element => e !== null)}
     </EffectComposer>
@@ -108,6 +112,7 @@ const Inner: React.FC<{ id: number; kit: Kit; as?: LayerAs }> = ({ id, kit, as }
   const world = useMemo(() => new World(kit), [kit]);
   fx.ink.usePreset(SET_MODULES[s.set].INK);
   const target = world.update(id, f, cam, scene, as);
+  fx.silver.setRects(world.silver, filmFrame(f / FPS));
   noInkFallback(world.root);
   // each dissolve layer keeps its own shot's lens (camkit lensAt, clamped to the shot's frames)
   const d = lensAt(DOF, f, { a: s.a, b: s.b, look: [target.x, target.y, target.z] });
@@ -166,7 +171,7 @@ export const QueenShort: React.FC = () => {
   if (!kit) return null;
   const L = layersAt(f, { staged: true }), base = L[0], over = L[1];
   return (
-    <AbsoluteFill style={{ background: "#1b1520" }}>
+    <AbsoluteFill style={{ background: "#000" }}>
       <ShotView key="base" id={base.id} kit={kit} layer={base} active />
       <ShotView key="over" id={over ? over.id : base.id} kit={kit} layer={over ?? null} active={!!over} />
       {on.captions && <Captions />}
@@ -180,7 +185,7 @@ export const QueenShort: React.FC = () => {
 export type PreviewProps = { set: SetName; light?: LightName; view: string | View; t?: number };
 const PreviewInner: React.FC<{ kit: Kit; p: Required<PreviewProps> }> = ({ kit, p }) => {
   const { fx, post, camera: cam, scene, heightPx } = usePost(p.light);
-  const mod = SET_MODULES[p.set] ?? SET_MODULES.courtyard;
+  const mod = SET_MODULES[p.set] ?? SET_MODULES.yard;
   const view: View = typeof p.view === "string" ? mod.VIEWS[p.view] ?? mod.VIEWS.default : p.view;
   const world = useMemo(() => new World(kit, [view]), [kit, view]);
   fx.ink.usePreset(mod.INK);
@@ -189,6 +194,7 @@ const PreviewInner: React.FC<{ kit: Kit; p: Required<PreviewProps> }> = ({ kit, 
   cam.getWorldDirection(fwd);
   fx.lens.focus = Math.max(0.3, fpt.copy(target).sub(cam.position).dot(fwd));
   fx.lens.cInf = 0;
+  fx.silver.setRects([], 0);
   const c: Cam = { pos: view.pos, look: view.look, fov: view.fov ?? 40, roll: view.roll ?? 0 };
   fx.mblur.setMotion(c, c, heightPx);
   return (<><primitive object={world.root} dispose={null} />{post}</>);
@@ -197,7 +203,7 @@ export const QueenPreview: React.FC = () => {
   const kit = useKit();
   const p = getInputProps() as unknown as Partial<PreviewProps>;
   if (!kit) return null;
-  const set: SetName = p.set && SET_MODULES[p.set] ? p.set : "courtyard";
+  const set: SetName = p.set && SET_MODULES[p.set] ? p.set : "yard";
   const light: LightName = p.light ?? SET_MODULES[set].LIGHT ?? "day";
   return (
     <AbsoluteFill style={{ background: "#1b1520" }}>

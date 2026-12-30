@@ -73,7 +73,7 @@ for clash in (P("src", "videos", t), P("public", t), P("shorts", t, "audio"), P(
 
 # 1. the engine (Birbal.tsx -> <To>.tsx, BirbalCast.tsx -> <To>Cast.tsx)
 copy_tree(P("src", "videos", f), P("src", "videos", t), engine_text,
-          rename=lambda n: re.sub(rf"^{F}(Cast)?\.tsx$", rf"{T}\1.tsx", n))
+          rename=lambda n: re.sub(rf"^{F}(Cast|Preview)?\.tsx$", lambda m: f"{T}{m[1] or ''}.tsx", n))
 # 2. the light entry
 with open(P("src", "sandboxes", f"{f}_main", "index.tsx"), encoding="utf-8", newline="") as fh:
     write(P("src", "sandboxes", f"{t}_main", "index.tsx"), engine_text(fh.read()))

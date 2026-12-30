@@ -5,9 +5,9 @@
 //   node scripts/queen-meta.mjs transcript [--words <transcript.json>] [--dir ...]      the transcript as the aligner uses it (zero-length tokens repaired)
 //   node scripts/queen-meta.mjs timing     [--words <transcript.json>] [--dir ...]      line starts / ends, TOTAL
 //   node scripts/queen-meta.mjs shots      [--words <transcript.json>] [--dir ...] [--json]   the shot table; --json = shots.json for QA / sound
-//   node scripts/queen-meta.mjs rhyme      [--dir ...] [--json]                         the master frames: key points in % of the frame, the TALL / NIGHT rhyme,
-//                                                                                        the fire match out of the tile view, the caption clearance, the tile
-//                                                                                        sizes. EXITS 1 when a check fails.
+//   node scripts/queen-meta.mjs rhyme      [--dir ...] [--json]                         the master frames: key points in % of the frame, the two MATCHES (cook,
+//                                                                                        screen) static and through the real cameras, the IRIS spots, the caption
+//                                                                                        clearance. EXITS 1 when a check fails.
 // --words swaps the module's words.json for another transcript (what-if checks). --dir points at a sandbox copy.
 import fs from "node:fs";
 import path from "node:path";
@@ -89,7 +89,7 @@ if (cmd === "canon") {
   };
   if (!has("--json")) {
     const n = (k) => out.shots.filter((s) => s.in === k).length;
-    console.log(`"Queen's Khichdi": ${out.shots.length} shots, TOTAL ${out.total} frames (${(out.total / out.fps).toFixed(2)} s at ${out.fps} fps)`);
+    console.log(`"The Queen Had a Moustache": ${out.shots.length} shots, TOTAL ${out.total} frames (${(out.total / out.fps).toFixed(2)} s at ${out.fps} fps)`);
     console.log(`${pad("shot", 5)} ${pad("frames", 10)} ${padL("len", 4)}  ${pad("in", 6)} ${padL("x", 2)}  ${pad("master", 6)} ${pad("move", 7)} ${pad("set", 10)} ${pad("light", 14)} seq`);
     for (const s of out.shots) console.log(`${pad(s.label, 5)} ${pad(`${s.a}-${s.b - 1}`, 10)} ${padL(s.b - s.a, 4)}  ${pad(s.in.toUpperCase() === "CUT" ? "CUT" : s.in, 6)} ${padL(s.xfade || "", 2)}  ${pad(s.master, 6)} ${pad(s.move, 7)} ${pad(s.set, 10)} ${pad(s.light, 14)} ${s.seq}`);
     console.log(`\nhard cuts: ${out.cuts.length} at frames ${out.cuts.join(", ")} (budget 4)   matches: ${out.matches.length} (into shots ${out.matches.join(", ")}; limit 2)`);
@@ -97,31 +97,45 @@ if (cmd === "canon") {
     process.exit(0);
   }
 } else if (cmd === "rhyme") {
-  const m = await loadHeavy(`export { SET_MODULES } from "./sets/index"; export { masterReport, RHYME, RHYME_TOL, ACTION_MAX_Y } from "./sets/masters"; export { POT_D } from "./sets/courtyard"; export { MOON_D, TILE, TILE_DIR } from "./sets/lake";`);
-  const sets = Object.fromEntries(Object.entries(m.SET_MODULES).map(([k, s]) => [k, { VIEWS: s.VIEWS, MARKS: s.MARKS, POINTS: s.POINTS ?? {} }]));
-  const r = m.masterReport(sets, { pot: m.POT_D, moon: m.MOON_D, tile: m.TILE, tileDir: m.TILE_DIR });
-  out = { targets: m.RHYME, tolerance: m.RHYME_TOL, actionMaxY: m.ACTION_MAX_Y, ...r };
+  const m = await loadHeavy(`export { queenReport, IRIS_AT, irisSpot } from "./sets/qmasters"; export { RHYME_TOL, ACTION_MAX_Y } from "./sets/masters"; export { camAt } from "./story"; export { matchStudy } from "./transit"; export { SHOTS, IRIS, shotByLabel } from "./shots";`);
+  const r = m.queenReport();
+  const problems = [...r.problems];
+  // the two matches frame by frame through each dissolve (the real cameras, pins included): the worst frame per window
+  const study = m.matchStudy(m.camAt), worst = {};
+  for (const w of study) { const k = `${w.from} -> ${w.into}`; if (!worst[k] || w.worst > worst[k].worst) worst[k] = w; }
+  for (const [k, w] of Object.entries(worst)) if (!(w.worst <= m.RHYME_TOL)) problems.push(`match ${k}: ${w.worst.toFixed(2)} % apart at frame ${w.f} (limit ${m.RHYME_TOL})`);
+  // the iris spots: where the closing point and the opening point land through the real cameras (shots.ts IRIS should match)
+  const iris = Object.entries(m.IRIS_AT).map(([id, q]) => {
+    const B = m.SHOTS.find((s) => s.id === +id), A = m.SHOTS[m.SHOTS.indexOf(B) - 1];
+    const close = m.irisSpot(m.camAt(A.id, B.a - 1), q.close), open = m.irisSpot(m.camAt(B.id, B.a), q.open), set = m.IRIS[id];
+    const off = set ? Math.max(Math.hypot(close[0] - set.close[0], close[1] - set.close[1]), Math.hypot(open[0] - set.open[0], open[1] - set.open[1])) * 100 : Infinity;
+    return { id: +id, close, open, set, off };
+  });
+  out = { tolerance: m.RHYME_TOL, actionMaxY: m.ACTION_MAX_Y, ...r, study: Object.values(worst), iris, problems };
   if (!has("--json")) {
     const f = (v) => padL(v.toFixed(1), 6);
     console.log(`MASTER FRAMES of ${path.relative(ROOT, dir)}: key points in % of the frame (x from the left, y from the TOP; captions at 70.5)`);
     let last = "";
     for (const p of r.points) {
       const k = `${p.set}.${p.view}`;
-      if (k !== last) { console.log(`\n  ${k}`); last = k; }
-      console.log(`    ${pad(p.point, 12)} x ${f(p.x)}   y ${f(p.y)}${p.w !== undefined ? `   width ${p.w.toFixed(1)} % of the frame` : ""}${p.x < 0 || p.x > 100 || p.y < 0 || p.y > 100 ? "   (out of frame)" : ""}`);
+      if (k !== last) { console.log(`  ${k}`); last = k; }
+      console.log(`    ${pad(p.point, 12)} x ${f(p.x)}   y ${f(p.y)}${p.w !== undefined ? `   width ${p.w.toFixed(1)} %` : ""}${p.x < 0 || p.x > 100 || p.y < 0 || p.y > 100 ? "   (out of frame)" : ""}`);
     }
-    console.log(`\nTHE RHYME, THE FIRE MATCH AND THE FIRE'S HOLD (targets: fire ${m.RHYME.fire.join(", ")}  pot ${m.RHYME.pot.join(", ")} width ${m.RHYME.potW}  lamp ${m.RHYME.lamp.join(", ")}  ground ${m.RHYME.ground}; pairs within ${m.RHYME_TOL} % of the frame)`);
-    for (const q of r.rhyme) console.log(`  ${q.ok ? "ok  " : "FAIL"} ${pad(q.pair, 14)} ${pad(q.a, 28)} ${f(q.ax)}, ${f(q.ay)}   ${pad(q.b, 28)} ${f(q.bx)}, ${f(q.by)}   apart ${q.d.toFixed(2)} %`);
+    console.log(`\nTHE MATCHES (static views; pairs within ${m.RHYME_TOL} % of the frame)`);
+    for (const g of r.matches) for (const q of g.rows) console.log(`  ${q.ok ? "ok  " : "FAIL"} ${pad(g.pair, 34)} ${pad(q.a, 22)} ${f(q.ax)}, ${f(q.ay)}  ${pad(q.b, 22)} ${f(q.bx)}, ${f(q.by)}  apart ${q.d.toFixed(2)} %`);
+    console.log(`THE MATCHES through the real cameras (worst frame of each dissolve)`);
+    for (const [k, w] of Object.entries(worst)) console.log(`  ${w.worst <= m.RHYME_TOL ? "ok  " : "FAIL"} ${pad(k, 12)} worst ${w.worst.toFixed(2)} % at frame ${w.f}${w.moved !== undefined ? `   moved ${w.moved.toFixed(2)} %` : ""}`);
+    console.log(`\nIRIS SPOTS (fractions of the frame; measured through the cameras vs shots.ts IRIS)`);
+    for (const q of iris) console.log(`  ${q.off <= 3 ? "ok  " : "UPDATE"} into ${pad(q.id, 3)} close ${q.close.join(", ")}  open ${q.open.join(", ")}   shots.ts close ${q.set?.close.join(", ")}  open ${q.set?.open.join(", ")}  (${q.off.toFixed(1)} % off)`);
     console.log(`\nCAPTION CLEARANCE (ground-level action above ${m.ACTION_MAX_Y} % of the height)`);
-    for (const a of r.action) console.log(`  ${a.ok ? "ok  " : "FAIL"} ${pad(`${a.set}.${a.view}`, 22)} ${pad(a.point, 20)} y ${f(a.y)}`);
-    console.log(`\nTHE TILE VIEW (one tile is ${m.TILE[0]} m wide and ${m.TILE[1]} m deep)`);
-    for (const t of r.tiles) console.log(`  ${t.ok ? "ok  " : "FAIL"} ${pad(t.what, 34)} ${pad(`lake.${t.view}`, 24)} ${pad(t.value, 22)} target: ${t.target}`);
-    if (r.problems.length) { console.log(`\n${r.problems.length} PROBLEM(S):\n  ` + r.problems.join("\n  ")); process.exit(1); }
+    for (const a of r.action) if (!a.ok) console.log(`  FAIL ${pad(`${a.set}.${a.view}`, 22)} ${pad(a.point, 20)} y ${f(a.y)}`);
+    console.log(`  ${r.action.filter((a) => a.ok).length} of ${r.action.length} marks clear`);
+    if (problems.length) { console.log(`\n${problems.length} PROBLEM(S):\n  ` + problems.join("\n  ")); process.exit(1); }
     console.log("\nALL MASTER CHECKS PASS");
     process.exit(0);
   }
   process.stdout.write(JSON.stringify(out, null, 1) + "\n");
-  process.exit(r.problems.length ? 1 : 0);
+  process.exit(problems.length ? 1 : 0);
 } else {
   console.error("commands: canon | align [transcript.json] | transcript | timing | shots [--json] | rhyme [--json]   [--words file] [--dir src/videos/queen]");
   process.exit(2);

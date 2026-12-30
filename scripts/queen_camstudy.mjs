@@ -1,4 +1,4 @@
-// THE CALM-CAMERA GATE of "Queen's Khichdi" (owner CAMERA-TRANSITIONS). Runs the engine's own camera and its own
+// THE CALM-CAMERA GATE of "The Queen Had a Moustache" (owner CAMERA-TRANSITIONS). Runs the engine's own camera and its own
 // audit (story.ts camAt + transit.ts calmStudy) in node, for every frame, without a render (~5 s, no GPU), prints the
 // per-shot table and EXITS NON-ZERO on any breach of camkit CALM_LIMITS, naming the shot and the frame:
 //   film p90 speed <= 6 px/f, peak speed <= 12 px/f, zoom <= 1 %/f (<= 3.3 %/f in the reveal shots 1, 11, 17b), no
@@ -66,6 +66,8 @@ for (const s of st.shots) {
   const sh = s.shot;
   log(`${pad(sh.label, 5)} ${pad(`${sh.a}-${sh.b - 1}`, 10)} ${pad(s.in === "cut" ? "CUT" : s.in, 6)} ${pad(sh.move, 7)} ${padL(s.med.toFixed(2), 6)} ${padL(s.p90.toFixed(2), 6)} ${padL(s.max.toFixed(2), 6)}   ${padL(s.zoomMed.toFixed(3), 8)} ${padL(s.zoomMax.toFixed(2), 6)} ${padL(s.zoomLimit, 6)}${s.breaches.length ? "   BREACH" : ""}`);
 }
+for (const p of st.pans ?? []) log(`pan   ${pad(`${p.f0}-${p.f1}`, 10)} (${p.shots})   p90 ${p.p90}   peak ${p.max} px/f   zoom peak ${p.zoomMax} %/f`);
+for (const o of st.orbits ?? []) log(`orbit ${pad(`${o.f0}-${o.f1}`, 10)} (${o.shots})   turn ${o.turnDeg} deg, peak ${o.peakDeg} deg/f   pivot ${o.pivotPx} px/f (<= ${L.orbit.pivotPx}), stray ${o.wander} % (<= ${L.orbit.pivotWander})   ends ${(100 * o.easeEnd).toFixed(1)} % of peak (<= ${100 * L.orbit.easeEnd})   background ${o.bgPeak} px/f (reported only; out of the film p90)${o.breaches.length ? "   BREACH" : ""}`);
 log(`\nhard cuts: ${st.cuts.length} at frames ${st.cuts.join(", ")}`);
 const byMatch = new Map();
 for (const r of st.matches) { const k = `${r.from} -> ${r.into}`, o = byMatch.get(k) ?? { w: 0, pairs: r.rows.map((x) => x.pair).join(", ") }; o.w = Math.max(o.w, r.worst); byMatch.set(k, o); }
@@ -75,7 +77,7 @@ if (msgs.length) log("\nengine messages:\n  " + msgs.join("\n  "));
 const csv = opt("--csv", null);
 if (csv) fs.writeFileSync(csv, "f,id,label,cut,diss,speed,zoom,roll\n" + st.rows.map((r) => [r.f, r.id, r.label, +r.cut, +r.diss, r.speed.toFixed(3), r.zoom.toFixed(4), r.roll.toFixed(4)].join(",")).join("\n"));
 const js = opt("--json", null);
-if (js) fs.writeFileSync(js, JSON.stringify({ limits: L, film: st.film, shots: st.shots.map((s) => ({ label: s.shot.label, a: s.shot.a, b: s.shot.b, in: s.in, move: s.shot.move, med: s.med, p90: s.p90, max: s.max, zoomMed: s.zoomMed, zoomMax: s.zoomMax, breaches: s.breaches })), cuts: st.cuts, breaches: st.breaches }, null, 1));
+if (js) fs.writeFileSync(js, JSON.stringify({ limits: L, film: st.film, shots: st.shots.map((s) => ({ label: s.shot.label, a: s.shot.a, b: s.shot.b, in: s.in, move: s.shot.move, med: s.med, p90: s.p90, max: s.max, zoomMed: s.zoomMed, zoomMax: s.zoomMax, breaches: s.breaches })), pans: st.pans, orbits: st.orbits, cuts: st.cuts, breaches: st.breaches }, null, 1));
 if (st.breaches.length) {
   error(`\nCAMERA STUDY: FAIL (${st.breaches.length} breach${st.breaches.length > 1 ? "es" : ""} of the calm-camera limits)\n  ` + st.breaches.join("\n  "));
   process.exit(1);

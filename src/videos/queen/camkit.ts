@@ -24,7 +24,7 @@
 //           on its own shot's lens); LENS_PX (the film's blur sizes: close 13, two-shot 9, master 0)
 //  blends   mixCam ("line" / "log"), mixLog (log-space push / pull-back)
 //  maths    camBasis / project / screenMotion / camFlow (exactly how world.ts poses the THREE camera)
-import type { SetName, View, V3 } from "./sets/types";
+import type { AnySet, View, V3 } from "./sets/types";
 import { SET_VIEWS } from "./sets/index";
 import { glide, clamp01 } from "./timing";
 export { glide };
@@ -113,7 +113,16 @@ export const CALM_LIMITS = {
   rhyme: 2,
   /** a time dissolve's two cameras are the same camera: at most this many px apart */
   lockPx: 1,
+  /** the ONE orbit (shot 5, move "orbit"): judged by its pivot and its ease, not by the background speed (its own rows
+   *  in calmStudy; its frames are left out of the film p90 / peak). pivotPx = the pivot's fastest screen motion (px/f of
+   *  1080 x 1920), pivotWander = the pivot's widest stray from the line between its two end spots (% of the frame),
+   *  easeEnd = the angular speed in the first and last 10 % of the move as a share of its peak (a soft start and land) */
+  orbit: { pivotPx: 2, pivotWander: 1, easeEnd: 0.15 },
 };
+/** the orbits shotkit.orbit() has built (pivot, window): calmStudy measures each with CALM_LIMITS.orbit */
+export const ORBITS: { pivot: V3; f0: number; f1: number }[] = [];
+/** the pans shotkit.pan() has built (window): calmStudy reports each one's p90 / peak (the usual limits apply per frame) */
+export const PANS: { f0: number; f1: number }[] = [];
 /** the calm grammar's rates per frame AS SEEN (0.002 = the whole frame grows 0.2 % per frame) */
 export const CALM = {
   /** a hold's creeping push: about 0.2 %/f (VISUAL_PLAN §5: "so nothing reads as frozen") */
@@ -124,9 +133,9 @@ export const CALM = {
 /** what the older engines had and this film does not: calling one throws (so copied rockets / Tughlaq code fails
  *  loudly instead of smuggling a move past the limits) */
 const banned = (name: string) => (..._args: unknown[]): never => {
-  throw new Error(`camkit.ts: ${name}() does not exist in this film. The calm camera has three moves only: hold, push, reveal (scenes/shotkit.ts; BRIEF §2, VISUAL_PLAN §5).`);
+  throw new Error(`camkit.ts: ${name}() does not exist in this film. The calm camera has hold, push, reveal, pan and the one orbit of shot 5 (all in scenes/shotkit.ts; BRIEF §2, VISUAL_PLAN §5).`);
 };
-export const whip = banned("whip"), whipKey = banned("whipKey"), snapZoom = banned("snapZoom"), snapIn = banned("snapIn"), orbit = banned("orbit"),
+export const whip = banned("whip"), whipKey = banned("whipKey"), snapZoom = banned("snapZoom"), snapIn = banned("snapIn"),
   dutch = banned("dutch"), rolled = banned("rolled"), rollAt = banned("rollAt"), crane = banned("crane"), riseView = banned("riseView"), follow = banned("follow"),
   lagged = banned("lagged"), between = banned("between"), kickCam = banned("kickCam"), eyeIn = banned("eyeIn"), eyeLens = banned("eyeLens");
 
@@ -165,7 +174,7 @@ export const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Sh
 export const zoom = (pos: V3, look: V3, fov: number, k: number, rest: Partial<Cam> = {}): Shot =>
   ({ pos, look, fov: (360 / Math.PI) * Math.atan(Math.tan((fov * Math.PI) / 360) * k), ...rest });
 /** a set's VIEW by name (falls back to its default) */
-export const viewOf = (set: SetName, name: string): View => {
+export const viewOf = (set: AnySet, name: string): View => {
   const v = SET_VIEWS[set][name] ?? SET_VIEWS[set].default;
   if (!v) throw new Error(`camkit: set ${set} has no view ${name}`);
   return v;

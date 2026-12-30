@@ -10,6 +10,7 @@ You make the sound of a short film with the film's own sound engine in `shorts/<
 
 ## Rules
 - **Reuse first.** `shorts/LIBRARY.md` section 9 lists the instruments and sound effects that exist. Add a new one only when the brief asks for a sound that is not there.
+- **New sounds:** real recordings first. Follow "Where a sound comes from" and "The ears" in `.claude/skills/cinematic-short/references/SOUND.md`: shelf, Openverse, earshot's library, then code. Never say how something sounds without an ears reading and its number.
 - **Sync from the picture.** Event times come from `picture_sync.mjs` and `events.json`, never from guesses. Write events as word anchors (word, occurrence, offset) so they survive a re-timing. If the sync tool breaks because a scene renamed a constant, fix its name list.
 - **The standard mix.** Music +3 dB, effects -6 dB, voice unchanged. Target -14 LUFS with peaks at or below -1 dBFS. The output has the exact frame count in `length.json`.
 - **The voice wins.** Keep loud effects off the last word of the film and dip the bed 12 dB under it. No effect may mask a word.

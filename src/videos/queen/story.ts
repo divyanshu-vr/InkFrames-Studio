@@ -1,9 +1,9 @@
-// Timeline of "Birbal's Khichdi" (owned by main): the shot list and boundaries (shots.ts), the camera keys and lens of
+// Timeline of "The Queen Had a Moustache" (owned by main): the shot list and boundaries (shots.ts), the camera keys and lens of
 // the scene modules (scenes/*.ts) and the camera evaluation world.ts and the composer need. Everything is anchored to
 // the canonical script's words (timing.ts), so a new words.json re-times the film.
 // Camera grammar (VISUAL_PLAN §5, ENFORCED: camkit CALM_LIMITS, transit.ts calmStudy, scripts/queen_camstudy.mjs):
-// held master frames with a creeping push, slow pushes of up to 1.3x, three pull-back reveals; 3 hard cuts (budget 4),
-// 8 f crossfades, time dissolves with a locked camera, and the two rhyme matches. No roll, no shake, no motion blur.
+// held master frames with a creeping push, slow pushes of up to 1.3x, one pull-back reveal (the hook); 2 hard cuts,
+// 8 f crossfades, time dissolves with a locked camera, the two matches and the two irises. No roll, no shake, no motion blur.
 import type { V3 } from "./sets/types";
 import { CAMS, DOF } from "./scenes/index";
 import type { Cam, Key, Dof } from "./camkit";
@@ -13,7 +13,7 @@ import { shotById, runOf } from "./shots";
 import { auditCuts, matchCam } from "./transit";
 export { FPS, TOTAL, D0, clamp01, smooth, easeOut, glide, hh, fr, WORDS, CW, wf, wi, wt, at, atE, atw, atwE, atIn, gapBefore, lineStart, lineEnd } from "./timing";
 export type { Word } from "./timing";
-export { SHOTS, XFADE, XKIND, JOIN, CUTS, MATCHES, REVEALS, BEATS, CUT_COURT, CUT_COURTYARD, CUT_LAUGH, gapFrame, shotById, shotByLabel, shotIndex, runOf, isJoin, inKind } from "./shots";
+export { SHOTS, XFADE, XKIND, JOIN, CUTS, MATCHES, REVEALS, BEATS, CUT_LANE, CUT_STRIP, IRIS, IRISES, COUGH_T, MATCH_PAIRS, gapFrame, shotById, shotByLabel, shotIndex, runOf, isJoin, inKind } from "./shots";
 export type { ShotDef, Seq, XKind, InKind, MoveKind } from "./shots";
 export { layersAt, shotAt, calmStudy, matchStudy } from "./transit";
 export type { V3 };

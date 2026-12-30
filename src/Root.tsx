@@ -12,7 +12,7 @@ import { QueenShort, QueenPreview, QUEEN_FRAMES } from "./videos/queen/Queen";
 import { BirbalCast } from "./videos/birbal/BirbalCast";
 import { QueenCast } from "./videos/queen/QueenCast";
 import { Pfp } from "./videos/brand/Pfp";
-import { BrandPfp, BrandBanner, BrandThumb, BrandThumbTughlaq, BrandThumbRockets, BrandThumbBirbal } from "./videos/brand/Brand";
+import { BrandPfp, BrandBanner, BrandThumb, BrandThumbTughlaq, BrandThumbRockets, BrandThumbBirbal, BrandThumbQueen } from "./videos/brand/Brand";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -39,5 +39,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="BrandThumbTughlaq" component={BrandThumbTughlaq} durationInFrames={1} fps={30} width={1440} height={2560} />
     <Composition id="BrandThumbRockets" component={BrandThumbRockets} durationInFrames={1} fps={30} width={1440} height={2560} />
     <Composition id="BrandThumbBirbal" component={BrandThumbBirbal} durationInFrames={1} fps={30} width={1440} height={2560} />
+    <Composition id="BrandThumbQueen" component={BrandThumbQueen} durationInFrames={1} fps={30} width={1440} height={2560} />
   </>
 );

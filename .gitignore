@@ -19,6 +19,8 @@ shorts/*/refs/
 # --- audio that the sound scripts rebuild (mix.py, voice recipe) ---
 shorts/*/audio/stem_*.wav
 shorts/*/audio/mix.wav
+shorts/*/audio/solo/
+shorts/*/audio/_cache/
 shorts/*/voice/work/
 
 # --- secrets and local settings ---
@@ -30,3 +32,14 @@ shorts/*/voice/work/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# --- studio work area (showreels, pitches): local only ---
+studio/
+
+# the ears (earshot): tool, models and cache, made by scripts/ears.py setup
+.ears/
+
+# working copies agents build in; the merged film and its *_main entry are what counts
+src/videos/*_*/
+src/sandboxes/*_*/
+!src/sandboxes/*_main/

@@ -2,8 +2,8 @@
 # Final 2K render of the Diwali short + mux with the sound mix + frame-by-frame QA (skill step 10).
 # usage: bash scripts/diwali_final.sh [crf]
 set -euo pipefail
-cd "/d/Coding/video recording"
-export TEMP="D:/Coding/video recording/remotion-tmp" TMP="D:/Coding/video recording/remotion-tmp"
+cd "$(dirname "$0")/.."
+export TEMP="$(cygpath -m "$PWD")/remotion-tmp"; export TMP="$TEMP"
 OUT=out/diwali/final; mkdir -p "$OUT"
 CRF=${1:-16}
 npx remotion render src/index.ts DiwaliShort "$OUT/video_raw.mp4" --codec h264 --crf "$CRF" --scale 1.3333333333333333 --gl=angle --concurrency=2 --timeout=240000

@@ -1498,3 +1498,246 @@ export const propCard = (name: string, o: AnimalOpts = {}) => {
 /** the hand props and the prop cards of this film (the review sheet's order) */
 export const BIRBAL_PROPS = ["palmFan", "palmFanPoint", "palmFanLow", "staff", "spear", "clayCup", "chaiGlass", "helmet", "phone", "casket", "mohur", "mohurSq"] as const;
 export const BIRBAL_CARDS = ["casket", "casketPole", "carryPole", "slungPot", "quilt", "helmet", "spearStuck"] as const;
+
+// =====================================================================================================================
+// "THE QUEEN HAD A MOUSTACHE" (CAST): hand props and prop cards. No writing anywhere (no labels, no brands).
+// Hand props (Act.hold): fingerL (the finger-frame's L, pose "fingerframe" uses it), razor, latherBowl, looseStache
+// (o.ang = its tilt), tin (o.k = lid open 0..1), tiara, cupSaucer, steamCup (o.k = steam phase), paperCrown, foilSword
+// (+ phone, above).
+// Prop cards (PROP_CARDS, propCard(name, {phase}) for kit.special()): looseStacheCard (phase = flutter cycle, anchor =
+// its centre: float it down like a feather), tiaraCushion, foldedSari (with the pearl choker on it: the empty throne),
+// cupTower (phase = 1 / 6 / 12 cups), harmonium, tabla; picture-bubble images (512 x 512, anchor = the centre):
+// goldHeap, garland, stacheFamily (a row of men, each moustache smaller, the cook's the smallest at the right end).
+// =====================================================================================================================
+const QP = { brass: "#d6a542", brassSh: "#9a6a22", brassHi: "#f6d98a", steel: "#dfe4ea", steelSh: "#8e97a6", horn: "#3b2a24", lather: "#fbfbf7",
+  hair: "#231a26", tin: "#b9c0c9", tinSh: "#7c8592", pearl: "#fbf6ec", gold: "#e8c14a", goldSh: "#b8892b", goldHi: "#fff1b0", red: "#c8283a",
+  velvet: "#8e2449", velvetSh: "#5e1630", china: "#f6f1e8", chinaSh: "#c9bfae", tea: "#a8672e", wood: "#7a5236", woodSh: "#3e2a1a", woodHi: "#9a6e46",
+  skin: "#f5cfa8", paper: "#f3c63a", foil: "#e3e8ef", foilSh: "#97a1b0", sari: "#2f7d6a", sariB: "#d9a826", key: "#f7f3ea", reed: "#b8412f",
+  marigold: "#ff9a1f", rose: "#d8263d", jasmine: "#fbf7ea", leaf: "#3f8f3a", turban: "#c8283a" } as const;
+const lowerHalf = (cx: number, cy: number, w: number, h: number, n = 14): P2[] => Array.from({ length: n + 1 }, (_, i) => [cx + w * Math.cos((Math.PI * i) / n), cy + h * Math.sin((Math.PI * i) / n)] as P2);
+/** the loose moustache: a small neat one (the cook's), centre (x, y), tilt deg */
+const stacheAt = (p: Pen, x: number, y: number, u: number, deg: number, col: string, size = 1) => {
+  for (const s of [-1, 1]) {
+    const half = spline(([[0.4, -1.6], [6, -2.6], [11.5, -2], [14.5, -4.2], [12.5, 1.2], [6, 2.6], [0.4, 2]] as P2[]).map(([a, b]) => [x + s * a * u * size, y + b * u * size] as P2), 4, true);
+    p.poly(rotPts(half, rad(deg), x, y), col, 1.2 * u);
+  }
+};
+reg("fingerL", (p, x, y, u, o) => {
+  // thumb and forefinger in an L: the top corner's finger points in and its thumb down; the bottom corner's thumb up
+  const s = o.side ?? 1, vy = (o.ang ?? 0) < 90 ? 1 : -1;
+  const F: P2[] = [[x, y], [x - s * 14 * u, y]], Th: P2[] = [[x, y], [x, y + vy * 10 * u]];
+  for (const L of [F, Th]) p.stroke(L, 6.6 * u, INK);
+  for (const L of [F, Th]) p.stroke(L, 4.4 * u, QP.skin);
+  return { tip: F[1] };
+});
+reg("razor", (p, x, y, u0, o) => {
+  // the barber's open cut-throat razor: a dark horn handle behind the hand, the steel blade ahead along o.ang
+  const s = o.side ?? 1, u = u0 * 1.2 * (o.scale ?? 1), a = rad(o.ang ?? 0), d: P2 = [Math.cos(a) * s, Math.sin(a)], n: P2 = [-d[1], d[0]];
+  const at = (t: number, w: number): P2 => [x + d[0] * t * u + n[0] * w * u, y + d[1] * t * u + n[1] * w * u];
+  shape(p, [at(-12, -2), at(2, -2.2), at(2, 2.2), at(-12, 2)], QP.horn, o, u, "#22160f", 1.6);
+  shape(p, [at(1, -2.6), at(18, -2.8), at(20.5, -0.8), at(19.5, 3.8), at(3, 3.8)], QP.steel, o, u, QP.steelSh, 1.6, 0.4);
+  p.stroke([at(4, 3), at(19, 2.9)], 0.8 * u, WHITE);
+  const pv = at(1.5, 0); p.dot(pv[0], pv[1], 1.3 * u, QP.brass);
+  return { tip: at(19.5, 3.2) };
+});
+reg("latherBowl", (p, x, y, u0, o) => {
+  // a brass bowl heaped with white lather, held from below
+  const u = u0 * 1.25 * (o.scale ?? 1), ty = y - 6 * u, w = 15 * u, h = 10 * u;
+  p.ell(x, ty, w, 2.6 * u, QP.brassSh, 1.2 * u);
+  const blobs: [number, number, number][] = [[-8, -2, 5], [0, -5, 6.5], [8, -2, 5], [-3, -9, 4], [4, -10, 4.2]];
+  for (const [dx, dy, r] of blobs) p.ell(x + dx * u, ty + dy * u, r * u, r * 0.85 * u, QP.lather, 1.4 * u);
+  for (const [dx, dy, r] of blobs) p.ell(x + dx * u, ty + dy * u, r * 0.78 * u, r * 0.62 * u, QP.lather, 0);
+  shape(p, lowerHalf(x, ty, w, h), QP.brass, o, u, QP.brassSh, 1.8);
+  p.stroke([[x - w + 2 * u, ty + 1.2 * u], [x + w - 2 * u, ty + 1.2 * u]], 1.2 * u, QP.brassHi);
+  return { tip: [x, ty - 10 * u] };
+});
+reg("looseStache", (p, x, y, u0, o) => {
+  const u = u0 * 1.5 * (o.scale ?? 1);
+  stacheAt(p, x, y - 4 * u, u, o.ang ?? 0, QP.hair);
+  return { tip: [x, y - 4 * u] };
+});
+reg("tin", (p, x, y, u0, o) => {
+  // a small round tin; the lid lifts and tips open with o.k (the moustache goes in it)
+  const s = o.side ?? 1, u = u0 * 1.2 * (o.scale ?? 1), k = clamp(o.k ?? 0, 0, 1), w = 8 * u, top = y - 5 * u, h = 7 * u;
+  shape(p, [[x - w, top], [x + w, top], ...lowerHalf(x, top + h, w, 2.4 * u).slice(0)], QP.tin, o, u, QP.tinSh, 1.5, 0.4);
+  p.ell(x, top, w, 2.2 * u, mix(QP.tin, INK, 0.45), 1.2 * u);
+  const lid = rotPts([[x - w - 0.8 * u, top - 0.6 * u], [x + w + 0.8 * u, top - 0.6 * u], [x + w + 0.8 * u, top - 3.4 * u], [x - w - 0.8 * u, top - 3.4 * u]], rad(-38 * k * s), x - s * (w + 0.8 * u), top);
+  shape(p, lid.map(([a, b]) => [a, b - 5 * u * k] as P2), mix(QP.tin, WHITE, 0.2), o, u, QP.tinSh, 1.5, 0.4);
+  return { tip: [x, top] };
+});
+/** a small stage tiara: a gold band rising to five points, pearls on the points, a red stone in the middle */
+const tiaraAt = (p: Pen, x: number, y: number, u: number, o: HeldOpt) => {
+  const pts: P2[] = [[x - 14 * u, y]];
+  ([[-14, -3], [-10, -2], [-7, -7], [-4, -3.4], [0, -10], [4, -3.4], [7, -7], [10, -2], [14, -3]] as P2[]).forEach(([a, b]) => pts.push([x + a * u, y + b * u]));
+  pts.push([x + 14 * u, y], [x, y + 2 * u]);
+  shape(p, pts, QP.gold, o, u, QP.goldSh, 1.4, 0.35);
+  for (const [a, b] of [[-7, -7], [0, -10], [7, -7], [-14, -3], [14, -3]] as P2[]) { p.dot(x + a * u, y + b * u, 1.8 * u, INK); p.dot(x + a * u, y + b * u, 1.3 * u, QP.pearl); }
+  p.dot(x, y - 2.5 * u, 2.2 * u, INK); p.dot(x, y - 2.5 * u, 1.6 * u, QP.red);
+};
+reg("tiara", (p, x, y, u0, o) => { const u = u0 * 1.3 * (o.scale ?? 1); tiaraAt(p, x, y - 4 * u, u, o); return { tip: [x, y - 14 * u] }; });
+/** a china cup on its saucer (the tea shop's), optional steam */
+const cupAt = (p: Pen, x: number, y: number, u: number, o: HeldOpt, steam: number | null) => {
+  const s = o.side ?? 1;
+  p.ell(x, y, 13 * u, 3 * u, QP.china, 1.4 * u);
+  p.arc(x + s * 8.4 * u, y - 8 * u, 3.6 * u, 3.4 * u, -100, 100, 2.6 * u, INK);
+  p.arc(x + s * 8.4 * u, y - 8 * u, 3.6 * u, 3.4 * u, -100, 100, 1.2 * u, QP.china);
+  shape(p, [[x - 8 * u, y - 12 * u], [x + 8 * u, y - 12 * u], [x + 6.5 * u, y - 3 * u], [x + 3 * u, y - 1.2 * u], [x - 3 * u, y - 1.2 * u], [x - 6.5 * u, y - 3 * u]], QP.china, o, u, QP.chinaSh, 1.5, 0.4);
+  p.ell(x, y - 12 * u, 8 * u, 1.8 * u, QP.tea, 1.1 * u);
+  if (steam !== null) for (const i of [-1, 0, 1]) {
+    const ph = steam * Math.PI * 2 + i * 1.7;
+    p.stroke(Array.from({ length: 7 }, (_, j) => [x + i * 3.5 * u + 2.4 * u * Math.sin(ph + j * 0.9), y - 15 * u - j * 2.6 * u] as P2), 1.5 * u, "rgba(255,255,255,0.75)");
+  }
+  return [x, y - 12 * u] as P2;
+};
+reg("cupSaucer", (p, x, y, u0, o) => ({ tip: cupAt(p, x, y + 2 * u0, u0 * 1.2 * (o.scale ?? 1), o, null) }));
+reg("steamCup", (p, x, y, u0, o) => ({ tip: cupAt(p, x, y + 2 * u0, u0 * 1.2 * (o.scale ?? 1), o, o.k ?? 0) }));
+/** the child's paper crown, held */
+const paperCrownAt = (p: Pen, x: number, y: number, u: number, o: HeldOpt) => {
+  const pts: P2[] = [[x - 14 * u, y]];
+  for (let i = 0; i <= 8; i++) pts.push([x - 14 * u + 3.5 * i * u, y - (i % 2 === 0 ? 11 : 5) * u]);
+  pts.push([x + 14 * u, y]);
+  shape(p, pts, QP.paper, o, u, mul(QP.paper, [0.82, 0.72, 0.5]), 1.5);
+  for (const a of [-7, 0, 7]) { p.dot(x + a * u, y - 3 * u, 1.9 * u, INK); p.dot(x + a * u, y - 3 * u, 1.4 * u, a ? QP.red : "#2f9a5a"); }
+};
+reg("paperCrown", (p, x, y, u0, o) => { const u = u0 * 1.2 * (o.scale ?? 1); paperCrownAt(p, x, y - 2 * u, u, o); return { tip: [x, y - 13 * u] }; });
+reg("foilSword", (p, x, y, u0, o) => {
+  // a cardboard sword wrapped in kitchen foil: crinkle lines on the blade, a taped grip
+  const s = o.side ?? 1, u = u0 * 1.2 * (o.scale ?? 1), a = rad(o.ang ?? -60), d: P2 = [Math.cos(a) * s, Math.sin(a)], n: P2 = [-d[1], d[0]];
+  const at = (t: number, w: number): P2 => [x + d[0] * t * u + n[0] * w * u, y + d[1] * t * u + n[1] * w * u];
+  shape(p, [at(4, -3), at(40, -2.6), at(46, 0), at(40, 2.6), at(4, 3)], QP.foil, o, u, QP.foilSh, 1.6, 0.4);
+  for (const t of [10, 17, 25, 33]) p.stroke([at(t, -2.4), at(t + 2.5, 0.4), at(t + 1, 2.4)], 0.7 * u, QP.foilSh);
+  shape(p, [at(3, -7), at(5, -7), at(5, 7), at(3, 7)], QP.foil, o, u, QP.foilSh, 1.4, 0.4);
+  shape(p, [at(-8, -2), at(3, -2), at(3, 2), at(-8, 2)], "#4a6fb0", o, u, "#2c4677", 1.4);
+  return { tip: at(46, 0) };
+});
+/** the father's WALKING STICK: dark polished wood, the butt on the card's ground line (like "staff"), a crook handle
+ *  curling forward over the hand (o.side). tip = the crook (the stick swings to point: ang ~ -20) */
+reg("walkingStick", (p, x, y, u, o) => {
+  const s = o.side ?? 1, { top, d, n } = poleDraw(p, x, y, u, o, 7, "#4a2f22", "#7d5640");
+  const c0 = at(top, d, 2 * u), c1 = [c0[0] + d[0] * 8 * u + n[0] * s * 5 * u, c0[1] + d[1] * 8 * u + n[1] * s * 5 * u] as P2;
+  const c2 = [c0[0] + d[0] * 4 * u + n[0] * s * 13 * u, c0[1] + d[1] * 4 * u + n[1] * s * 13 * u] as P2;
+  p.band(curve(top, c1, c2, 10), "#4a2f22", 3.6 * u, u, "round");
+  p.stroke(curve(top, c1, c2, 10), 0.9 * u, "#7d5640");
+  return { tip: c2 };
+});
+/** CAST-2: the walking stick POINTING: held near the crook, the shaft thrust FORWARD along ang (default -12: ahead and a
+ *  little up; o.side = the facing), len = shaft length ahead of the hand in u (default 150). tip = the ferrule */
+reg("stickPoint", (p, x, y, u, o) => {
+  const s = o.side ?? 1, a = rad(o.ang ?? -12), d: P2 = [Math.cos(a) * s, Math.sin(a)], n: P2 = [-d[1], d[0]], len = o.len ?? 150;
+  const tip = at([x, y], d, len * u), butt = at([x, y], d, -9 * u);
+  rod(p, butt, tip, 3.6 * u, "#4a2f22", u, "#7d5640");
+  p.band([at(tip, d, -5 * u), tip], "#b9893a", 4.4 * u, 0.9 * u, "round");
+  // the crook curls back and down behind the fist
+  const c1: P2 = [butt[0] - d[0] * 7 * u + n[0] * s * 4 * u, butt[1] - d[1] * 7 * u + n[1] * s * 4 * u], c2: P2 = [butt[0] - d[0] * 4 * u + n[0] * s * 12 * u, butt[1] - d[1] * 4 * u + n[1] * s * 12 * u];
+  p.band(curve(butt, c1, c2, 10), "#4a2f22", 3.6 * u, u, "round");
+  p.stroke(curve(butt, c1, c2, 10), 0.9 * u, "#7d5640");
+  return { tip };
+});
+/** CAST-2: the TIARA CUSHION carried in both hands (pose "carry" / "hideBack", profile arm "carry"): maroon velvet,
+ *  gold piping, tassels at the corners, the tiara on top. len = the half-width in u (default 30; toon.ts sizes it to
+ *  the body so its ends show from behind), scale = size */
+reg("cushion", (p, x, y, u0, o) => {
+  const u = u0 * (o.scale ?? 1), hw = (o.len ?? 30) * u0, ho = { ...o, side: 1 as const };
+  const cu = spline([[x - hw, y - 4 * u], [x, y - 6.5 * u], [x + hw, y - 4 * u], [x + hw + 2.4 * u, y + 1.5 * u], [x + hw, y + 7 * u], [x, y + 8 * u], [x - hw, y + 7 * u], [x - hw - 2.4 * u, y + 1.5 * u]], 6, true);
+  for (const sx of [-1, 1]) { const q: P2 = [x + sx * (hw + 1.5 * u), y + 6 * u]; p.stroke([q, [q[0] + sx * 1.5 * u, q[1] + 8 * u]], 2.2 * u, QP.gold); p.dot(q[0] + sx * 1.5 * u, q[1] + 9 * u, 2.6 * u, INK); p.dot(q[0] + sx * 1.5 * u, q[1] + 9 * u, 1.9 * u, QP.goldSh); }
+  shape(p, cu, QP.velvet, ho, u, QP.velvetSh, 1.6, 0.3);
+  p.stroke(curve([x - hw + 3 * u, y - 2.5 * u], [x, y - 4.6 * u], [x + hw - 3 * u, y - 2.5 * u], 12), 1.3 * u, mix(QP.velvet, WHITE, 0.28));
+  p.stroke(curve([x - hw, y + 6.6 * u], [x, y + 7.7 * u], [x + hw, y + 6.6 * u], 12), 1.2 * u, QP.gold);
+  tiaraAt(p, x, y - 6 * u, 1.15 * u, ho);
+  return { tip: [x, y - 17 * u] };
+});
+/** CAST-2: a window CURTAIN drawn by hand (pose "curtain"): cream muslin hanging from a rod above the hand, from the
+ *  hand back toward o.side for len u (the window's edge); k = how far drawn (only the gathers change) */
+reg("curtain", (p, x, y, u, o) => {
+  const s = o.side ?? 1, len = Math.max(12, o.len ?? 80), e = x + s * len * u, top = y - 70 * u, bot = y + 330 * u, k = clamp(o.k ?? 0, 0, 1);
+  const pts: P2[] = [[x - s * 2 * u, top], [e, top], [e, bot], [x - s * 3 * u, bot]];
+  p.gradFill(pts, "#efe4c8", "#cdbb98", LT(o), 0.3);
+  const n = Math.round(4 + 6 * (1 - k));
+  for (let i = 1; i <= n; i++) { const t = (i / (n + 1)) ** (1.4 - 0.6 * k), fx = x + s * t * len * u; p.stroke([[fx, top + 2 * u], [fx + s * 2 * u * Math.sin(i), bot]], 1.4 * u, "#c8b48c"); }
+  p.poly(pts, null, 1.4 * u);
+  p.band([[Math.min(x, e) - 6 * u, top], [Math.max(x, e) + 6 * u, top]], "#8a6a3c", 3 * u, 0.9 * u, "round");
+  return { tip: [x, top] };
+});
+
+Object.assign(PROP_CARDS, {
+  /** the loose moustache floating down like a feather: phase = the flutter cycle (rock +-22 deg); anchor = its centre */
+  looseStacheCard: { card: [220, 160, 110, 80], draw: (p, o) => { stacheAt(p, 110, 80, 3.4, 22 * Math.sin((o.phase ?? 0) * Math.PI * 2), QP.hair); } },
+  /** the tiara alone on a maroon velvet cushion with gold tassels (the empty throne) */
+  tiaraCushion: { card: [480, 320, 240, 300], draw: (p, o) => {
+    const ho = HO(o), cu = spline([[50, 220], [240, 196], [430, 220], [444, 262], [430, 292], [240, 300], [50, 292], [36, 262]], 6, true);
+    shape(p, cu, QP.velvet, ho, 4, QP.velvetSh);
+    for (const x of [44, 436]) { p.stroke([[x, 290], [x + (x < 240 ? -8 : 8), 314]], 5, QP.gold); p.dot(x + (x < 240 ? -8 : 8), 314, 7, QP.goldSh); }
+    p.stroke(curve([70, 244], [240, 226], [410, 244], 12), 3, mix(QP.velvet, WHITE, 0.25));
+    tiaraAt(p, 240, 214, 8, ho);
+  } },
+  /** a folded sari (a stack of three folds, the broad border showing) with the pearl choker coiled on top */
+  foldedSari: { card: [480, 320, 240, 300], draw: (p, o) => {
+    const ho = HO(o);
+    for (let i = 0; i < 3; i++) {
+      const y0 = 300 - i * 52, f = rrect(70 + i * 8, y0 - 52, 410 - i * 8, y0, 14);
+      shape(p, f, mix(QP.sari, WHITE, i * 0.06), ho, 4, mix(QP.sari, INK, 0.35));
+      p.band([[74 + i * 8, y0 - 14], [406 - i * 8, y0 - 14]], QP.sariB, 12, 0);
+    }
+    const ch = Array.from({ length: 15 }, (_, j) => [240 + 92 * Math.cos(Math.PI * (0.08 + (0.84 * j) / 14)), 138 + 30 * Math.sin(Math.PI * (0.08 + (0.84 * j) / 14))] as P2);
+    for (const [x, y] of ch) { p.dot(x, y, 10, INK); p.dot(x, y, 7.5, QP.pearl); }
+    p.dot(240, 172, 12, INK); p.dot(240, 172, 9, QP.red);
+  } },
+  /** cups stacked into a tower on the bench: phase = how many (1, 6 or 12) */
+  cupTower: { card: [380, 240, 190, 230], draw: (p, o) => {
+    const ho = HO(o), n = Math.round(o.phase ?? 1), rows = n >= 12 ? [5, 4, 3] : n >= 6 ? [3, 2, 1] : n >= 3 ? [2, 1] : [1];
+    rows.forEach((m, r) => { for (let i = 0; i < m; i++) cupAt(p, 190 + (i - (m - 1) / 2) * 64, 228 - r * 64, 4, { ...ho, side: 1 }, null); });
+  } },
+  /** the harmonium: a wooden box, the keyboard along the top front, the bellows behind, stop knobs (front-high view) */
+  harmonium: { card: [620, 340, 310, 330], draw: (p, o) => {
+    const ho = HO(o);
+    for (let i = 0; i < 4; i++) shape(p, rrect(80 + i * 6, 70 + i * 14, 540 - i * 6, 96 + i * 14, 6), i % 2 ? QP.reed : mix(QP.reed, WHITE, 0.3), ho, 3);
+    shape(p, rrect(50, 130, 570, 330, 12), QP.wood, ho, 4, QP.woodSh);
+    shape(p, rrect(70, 140, 550, 196, 4), QP.key, ho, 3, "#cfc6b4");
+    for (let i = 1; i < 22; i++) p.stroke([[70 + i * 21.8, 142], [70 + i * 21.8, 194]], 2, "#9a917f");
+    for (let i = 0; i < 21; i++) if ([1, 2, 4, 5, 6].includes(i % 7)) p.poly(rrect(70 + i * 21.8 - 6, 140, 70 + i * 21.8 + 6, 172, 2), INK, 0);
+    for (let i = 0; i < 6; i++) { p.dot(110 + i * 80, 262, 12, INK); p.dot(110 + i * 80, 262, 8, QP.key); }
+    p.stroke([[66, 226], [554, 226]], 3, QP.woodHi);
+  } },
+  /** the tabla pair from the front: the tall wooden dayan and the wide metal bayan, black centres on the heads */
+  tabla: { card: [500, 340, 250, 330], draw: (p, o) => {
+    const ho = HO(o);
+    shape(p, [[110, 140], [230, 140], [240, 260], [216, 326], [124, 326], [100, 260]], QP.wood, ho, 4, QP.woodSh);
+    for (let i = 0; i < 6; i++) p.stroke([[118 + i * 21, 150], [126 + i * 17, 320]], 3, "#e9dcc0");
+    p.ell(170, 140, 60, 18, "#efe3c8", 4); p.ell(170, 140, 24, 8, INK, 0);
+    shape(p, [[262, 186], [438, 186], [452, 250], [420, 320], [280, 320], [248, 250]], "#a9a39a", ho, 4, "#6c665e");
+    p.ell(350, 186, 88, 24, "#efe3c8", 4); p.ell(335, 186, 30, 9, INK, 0);
+  } },
+  /** picture bubble: a heap of gold coins and two small bars (the dowry the father is offered), shining */
+  goldHeap: { card: [512, 512, 256, 256], draw: (p, o) => {
+    const ho = HO(o);
+    shape(p, spline([[96, 380], [180, 250], [256, 196], [332, 250], [416, 380]], 8).concat([[256, 392]] as P2[]), QP.gold, ho, 4, QP.goldSh);
+    for (let r = 0; r < 5; r++) for (let i = 0; i <= 5 - r; i++) { const x = 256 + (i - (5 - r) / 2) * 52, y = 368 - r * 38; p.ell(x, y, 26, 11, QP.gold, 3.4); p.ell(x, y, 15, 5, QP.goldHi, 0); }
+    for (const [x, y, a] of [[150, 392, -8], [350, 396, 10]] as [number, number, number][]) shape(p, rotPts(rrect(x - 44, y - 16, x + 44, y + 16, 6), rad(a), x, y), QP.goldHi, ho, 4, QP.goldSh);
+    for (const [x, y] of [[196, 170], [330, 150], [400, 236]] as P2[]) { p.stroke([[x - 16, y], [x + 16, y]], 4, WHITE); p.stroke([[x, y - 16], [x, y + 16]], 4, WHITE); }
+  } },
+  /** picture bubble: a wedding garland, a deep U of marigold and red roses with jasmine strands, tied at the top */
+  garland: { card: [512, 512, 256, 256], draw: (p) => {
+    const loop = Array.from({ length: 26 }, (_, i) => { const t = i / 25; return [256 + 150 * Math.sin(Math.PI * (t - 0.5) * 1.6), 90 + 330 * Math.sin(Math.PI * t) ** 0.8] as P2; });
+    p.stroke(loop, 12, QP.leaf);
+    loop.forEach(([x, y], i) => { p.dot(x, y, 19, INK); p.dot(x, y, 16, i % 3 === 1 ? QP.rose : QP.marigold); p.dot(x - 4, y - 4, 5, i % 3 === 1 ? "#ff6b7a" : "#ffd27a"); });
+    for (const dx of [-26, 0, 26]) { const pts: P2[] = Array.from({ length: 6 }, (_, j) => [256 + dx, 410 + j * 13] as P2); for (const [x, y] of pts) { p.dot(x, y, 7, INK); p.dot(x, y, 5, QP.jasmine); } }
+  } },
+  /** picture bubble: the family of moustaches, five men in a row (simple heads, red pagdis), each moustache smaller,
+   *  the cook's (young, the smallest) at the right end */
+  stacheFamily: { card: [512, 512, 256, 256], draw: (p, o) => {
+    const ho = HO(o), sizes = [2.3, 1.8, 1.4, 1.05, 0.62];
+    sizes.forEach((sz, i) => {
+      const x = 62 + i * 97, r = i === 4 ? 36 : 41, y = 300 - (i === 4 ? 6 : 0);
+      shape(p, rrect(x - r * 0.95, y + r * 0.7, x + r * 0.95, y + r * 2.2, r * 0.5), i === 4 ? "#f4efe2" : "#efe6d2", ho, 3);
+      p.ell(x, y, r, r * 1.1, "#f2c9a2", 3.4);
+      p.ell(x, y - r * 0.78, r * 0.98, r * 0.42, QP.turban, 3.4);
+      for (const s of [-1, 1]) { p.dot(x + s * r * 0.36, y - r * 0.12, 4.2, INK); p.dot(x + s * r * 0.36 - 1, y - r * 0.12 - 1.4, 1.4, WHITE); }
+      stacheAt(p, x, y + r * 0.42, 1.25 * sz, 0, i === 0 ? "#efeee8" : i === 1 ? "#8d8a90" : QP.hair, 1);
+    });
+  } },
+} satisfies Record<string, AnimalCard>);
+Object.assign(PROP_S, { looseStacheCard: 0.11 / (100 * 0.00216), tiaraCushion: 0.42 / (400 * 0.00216), foldedSari: 0.42 / (340 * 0.00216), cupTower: 0.09 / (64 * 0.00216),
+  harmonium: 0.62 / (520 * 0.00216), tabla: 0.5 / (350 * 0.00216) });
+/** the Queen's hand props and prop cards (the review sheet's order) */
+export const QUEEN_PROPS = ["fingerL", "razor", "latherBowl", "looseStache", "tin", "tiara", "cupSaucer", "steamCup", "paperCrown", "foilSword", "walkingStick", "phone"] as const;
+export const QUEEN_CARDS = ["looseStacheCard", "tiaraCushion", "foldedSari", "cupTower", "harmonium", "tabla", "goldHeap", "garland", "stacheFamily"] as const;
