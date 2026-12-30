@@ -43,3 +43,6 @@ studio/
 src/videos/*_*/
 src/sandboxes/*_*/
 !src/sandboxes/*_main/
+
+# this computer's graphics setting, written by setup.sh
+.studio-gl

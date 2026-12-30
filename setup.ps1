@@ -50,7 +50,7 @@ try {
   if ($gpu) { Write-Host "  graphics card: $gpu" } else { Write-Host "  NO NVIDIA graphics card found: films will render, but very slowly." -ForegroundColor Yellow }
   npx.cmd tsc --noEmit; if ($LASTEXITCODE) { $bad += "typecheck" } else { Write-Host "  code: ok" }
   node scripts/cine-check.mjs | Select-Object -Last 1; if ($LASTEXITCODE) { $bad += "film check" }
-  & $py -c "import numpy, scipy, soundfile, cv2, parselmouth, faster_whisper; print('  sound and voice tools: ok')"; if ($LASTEXITCODE) { $bad += "python packages" }
+  & $py -c "import numpy, scipy, soundfile, cv2, parselmouth, pyworld, faster_whisper; print('  sound and voice tools: ok')"; if ($LASTEXITCODE) { $bad += "python packages" }
   if (Test-Path .ears\venv) { & $py scripts/ears.py doctor | Out-Null; if ($LASTEXITCODE) { $bad += "ears" } else { Write-Host "  ears: ok" } }
   $t = Get-Date; Remove-Item out\setup_f390.* -ErrorAction SilentlyContinue
   node scripts/cine-still.mjs src/sandboxes/cine_main/index.tsx CineShort out/setup_ '[{\"name\":\"f390\",\"frame\":390}]' 0.5

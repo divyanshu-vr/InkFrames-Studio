@@ -5,7 +5,19 @@ Studio plan (offers, client process, pricing): see the "Ink Frames Studio: launc
 
 ## Setup on a new machine
 
-Windows 10 or 11 with an NVIDIA graphics card and about 25 GB free. In PowerShell:
+An NVIDIA graphics card and about 25 GB of free disk. Without the card, or with a driver that has no OpenGL, films render
+on the processor and take many times longer.
+
+**Linux** (Ubuntu 24.04 or newer):
+
+```sh
+sudo apt update && sudo apt install -y git gh
+gh auth login
+gh repo clone divyanshu-vr/InkFrames-Studio ~/InkFrames-Studio
+cd ~/InkFrames-Studio && bash setup.sh
+```
+
+**Windows** 10 or 11, in PowerShell:
 
 ```powershell
 winget install --id Git.Git -e
@@ -17,12 +29,14 @@ cd C:\InkFrames-Studio
 powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
 
-`setup.ps1` installs the programs, packages, render browser and listening models, then checks everything and renders one
-test picture. Run it again after any stop. `-CheckOnly` tests an installed studio. Then `npm run dev` opens Remotion Studio.
+The setup installs the programs, packages, render browser and listening models, then checks everything and renders one
+test picture. Run it again after any stop. `--check` (Linux) or `-CheckOnly` (Windows) tests an installed studio. Then
+`npm run dev` opens Remotion Studio. On Linux, `.venv/Scripts/python.exe` is a link, so every command in the guides works
+as written.
 
 For Claude Code, install it and sign in, then add the plugins used here:
 
-```powershell
+```sh
 claude plugin marketplace add DietrichGebert/ponytail
 claude plugin marketplace add Leonxlnx/taste-skill
 claude plugin install mattpocock-skills@claude-plugins-official
@@ -31,7 +45,7 @@ claude plugin install ponytail@ponytail
 claude plugin install taste-skill@taste-skill
 ```
 
-The studio's own skills and agents (`.claude/`) come with the repo; `setup.ps1` puts Claude's notes (`handover/memory/`) in
+The studio's own skills and agents (`.claude/`) come with the repo; the setup puts Claude's notes (`handover/memory/`) in
 place. Open work: `handover/NEXT.md`.
 
 Keep the React 18 / @react-three/fiber 8 / postprocessing 2 pins: the React 19 stack renders blank.
@@ -72,7 +86,7 @@ Projects don't collide because each one only touches its own folders. The rules:
 ## What is not in git
 
 - `out/`, `remotion-tmp/`: renders and temp. Finals go to the client delivery drive.
-- `.ears/`: the listening tool and models; `setup.ps1` installs them.
+- `.ears/`: the listening tool and models; the setup installs them.
 - `studio/`: brochure and showreel work area, local only.
 - `assets/`: raw downloads (Kenney kits etc.); re-download from the source.
 - `study/`, `shorts/*/refs/`: third-party reference videos and images, kept local only.

@@ -29,3 +29,4 @@ Finished films (`out/<film>/final/*_2k.mp4`, `out/cine/final/lantern.mp4`), `stu
 
 - The verdict on "The Lantern" and whether its blacks should be deeper.
 - Which event the first series covers.
+- On the new Linux computer: does `bash setup.sh` name the NVIDIA card on the test picture line? This could not be tested before the move (the test system had no access to a card). If it fails, read `out/setup_angle-egl.log` and `out/setup_vulkan.log`.

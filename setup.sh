@@ -36,10 +36,12 @@ if [ "$MODE" != --check ]; then
   git lfs install --local; git lfs pull
 
   step "3/5 Render engine"
-  npm ci --no-audit --no-fund; npx remotion browser ensure --chrome-mode=chrome-for-testing
+  npm ci --no-audit --no-fund
+  # "remotion browser ensure" ignores --chrome-mode (4.0.540), its function does not
+  node --input-type=module -e 'import { ensureBrowser } from "@remotion/renderer"; import { chromeMode } from "./scripts/browser.mjs"; console.log("  browser:", (await ensureBrowser({ chromeMode, logLevel: "error" })).path)'
 
   step "4/5 Sound, voice and checking tools"
-  [ -x .venv/bin/python ] || uv venv --python 3.12 .venv
+  [ -x .venv/bin/python ] || uv venv --managed-python --python 3.12 .venv
   uv pip install -q --python .venv/bin/python -r requirements.txt
   # every tool and guide says .venv/Scripts/python.exe, so that name works here too
   ln -sfn bin .venv/Scripts; ln -sf python .venv/bin/python.exe
@@ -64,17 +66,23 @@ fi
 step "Check"
 trap - ERR; set +e; BAD=()
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader 2>/dev/null | sed 's/^/  graphics card: /'
-GL=$(npx remotion gpu 2>/dev/null | grep -iE "renderer" | head -3)
-if echo "$GL" | grep -qi nvidia; then echo "  the browser draws on the NVIDIA card: ok"; else
-  BAD+=("graphics card"); echo "  the browser does NOT use the NVIDIA card. It says: ${GL:-nothing}"
-  echo "  usual reasons: a 'headless' or 'compute only' NVIDIA driver without OpenGL (install the full driver), or no access to /dev/dri (sudo usermod -aG render,video $(id -un), then log in again)"
+# a real picture from the film engine, which names the graphics card it was drawn on ("remotion gpu" does not)
+mkdir -p out; SPEC='[{"name":"test","props":{"cols":1,"w":540,"N":16,"cells":[{"frame":390}]}}]'; CARD=""
+for g in ${STUDIO_GL:-angle-egl vulkan}; do
+  rm -f out/setup_test.jpg; S=$SECONDS
+  STUDIO_GL=$g timeout 400 node scripts/cine-still.mjs src/sandboxes/cine_main/index.tsx CineSheet out/setup_ "$SPEC" 1 >out/setup_$g.log 2>&1
+  R=$(grep -oE 'ANGLE \([^"]*' out/setup_$g.log | head -1)
+  if [ -s out/setup_test.jpg ]; then echo "  test picture with $g: $((SECONDS - S)) s on ${R:-an unknown card}"; else echo "  test picture with $g: failed, see out/setup_$g.log"; fi
+  if [ -s out/setup_test.jpg ] && echo "$R" | grep -qi nvidia; then CARD=$g; echo "$g" >.studio-gl; break; fi
+done
+if [ -z "$CARD" ]; then
+  BAD+=("films do not render on the NVIDIA card")
+  echo "  usual reasons: a 'headless', 'server' or 'compute only' NVIDIA driver without OpenGL (install the full driver, package libnvidia-gl-<version>),"
+  echo "  or no access to /dev/dri (sudo usermod -aG render,video $(id -un), then log in again)"
 fi
 npx tsc --noEmit && echo "  code: ok" || BAD+=("typecheck")
 O=$(node scripts/cine-check.mjs) && echo "$O" | tail -1 | sed 's/^/  film check: /' || BAD+=("film check")
 "$PY" -c "import numpy, scipy, soundfile, cv2, parselmouth, pyworld, faster_whisper; print('  sound and voice tools: ok')" || BAD+=("python packages")
 if [ -d .ears/venv ]; then "$PY" scripts/ears.py doctor >/dev/null && echo "  ears: ok" || BAD+=("ears"); fi
-rm -f out/setup_f390.jpg; S=$SECONDS
-node scripts/cine-still.mjs src/sandboxes/cine_main/index.tsx CineShort out/setup_ '[{"name":"f390","frame":390}]' 0.5
-[ -s out/setup_f390.jpg ] && echo "  test picture: out/setup_f390.jpg in $((SECONDS - S)) s" || BAD+=("test picture")
 if [ ${#BAD[@]} -gt 0 ]; then die "not working yet: $(IFS=,; echo "${BAD[*]}")"; fi
-printf '\n\033[32mThe studio is ready. Open out/setup_f390.jpg to see the test picture.\033[0m\n'
+printf '\n\033[32mThe studio is ready. Open out/setup_test.jpg to see the test picture.\033[0m\n'
